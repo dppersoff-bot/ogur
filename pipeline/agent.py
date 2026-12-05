@@ -36,6 +36,17 @@ OUTILS = [
                                       "parameters": {"type": "object", "properties": {"zone": {"type": "string"}}, "required": ["zone"]}}},
     {"type": "function", "function": {"name": "fiabilite_modele", "description": "Fiabilite mesuree du modele sur les saisons passees (backtest).",
                                       "parameters": {"type": "object", "properties": {}, "required": []}}},
+    {"type": "function", "function": {"name": "requete_sql", "description": (
+        "Requete SELECT en lecture seule sur ClickHouse (base vague), pour une question que les autres outils ne couvrent pas. "
+        "5 s max, 50 lignes renvoyees. Vues utiles : "
+        "vague.tableau(d = 'AAAA-MM-JJ') [zone, date_prevision, date_cible, dernier, q50, q90_corrige, pic_saison_precedente, jauge_centrale_pct, jauge_haute_pct, niveau_alerte_3sem] ; "
+        "vague.verdicts [saison, date_prevision, date_verdict, zone, indicateur, dernier, seuil, q60_h3, q80_h3, max_3sem, decision_modele, decision_naive, "
+        "verdict_modele et verdict_naif parmi bonne_alerte/fausse_alerte/ratee/calme_correct/en_vague/en_attente] ; "
+        "vague.fiabilite [niveau, indicateur, saison, horizon, n, couverture_brute_pct, sous_q90_corrige_pct, gain_vs_naif_pct] ; "
+        "vague.surveillance FINAL [niveau dep|reg, zone, reglib, date, age (filtrer age LIKE 'Tous%'), taux_passages_grippe_sau, taux_hospit_grippe_sau, taux_actes_grippe_sos] ; "
+        "vague.bilan_agent [date_prevision, zone, niveau_reponse, statut, verdict]. "
+        "indicateur = 'taux_hospit_grippe_sau' pour les hospitalisations. Les taux sont pour 100 000 passages ou hospitalisations."),
+        "parameters": {"type": "object", "properties": {"sql": {"type": "string"}}, "required": ["sql"]}}},
     {"type": "function", "function": {"name": "plan_gradue", "description": "Niveaux de reponse et actions types.",
                                       "parameters": {"type": "object", "properties": {}, "required": []}}},
     {"type": "function", "function": {"name": "proposer_plan", "description": "Enregistre un plan pour un departement, EN ATTENTE de validation humaine.",
@@ -57,6 +68,8 @@ Regles :
 - Un petit departement avec des valeurs a 0 ou tres irregulieres : signale la faible fiabilite, reste prudent.
 - Dimensionne sur la jauge HAUTE (scenario prudent, corrige de nos erreurs passees) mais cite aussi la centrale.
 - Choisis le niveau avec plan_gradue ; n'invente pas de donnees ; cite les chiffres utilises.
+- Pour une question precise que les autres outils ne couvrent pas (comparaison entre departements, historique d'un verdict,
+  hiver precedent), ecris une requete avec requete_sql et cite le chiffre obtenu.
 - Appelle proposer_plan pour chaque departement en alerte (5 maximum, les plus tendus d'abord).
 - Rien n'est envoye : un humain valide chaque plan. Termine par une synthese de 5 lignes."""
 
@@ -79,6 +92,10 @@ def executer_outil(nom, args):
                            "reel_sous_borne_haute_corrigee_pct": {k.split("|")[1]: v for k, v in K.items() if k.startswith("reel_sous_borne_haute_corrigee")},
                            "pre_alerte": A["pre_alerte_modele_q80_h3"], "alerte": A["alerte_modele_q60_h3"],
                            "regle_naive_comparable": A["naif_tendance_k1.5"]}, ensure_ascii=False)
+    if nom == "requete_sql":
+        r = db.requete_lecture(args.get("sql", ""))
+        lf.update_current_span(metadata={"sql": args.get("sql", ""), "duree_ms": r.get("duree_ms"), "erreur": r.get("erreur")})
+        return json.dumps(r, ensure_ascii=False, default=str)
     if nom == "plan_gradue":
         return json.dumps(PLAN_GRADUE, ensure_ascii=False)
     if nom == "proposer_plan":
@@ -127,9 +144,10 @@ def lancer_agent(consigne="Analyse la semaine et propose les plans necessaires."
     return {"synthese": "limite d'iterations atteinte", "trace_id": lf.get_current_trace_id()}
 
 
-def valider(decision_id: str, trace_id: str, valideur: str, ok: bool):
-    """Validation humaine : enregistree et notee dans Langfuse."""
-    lf.create_score(trace_id=trace_id, name="validation_humaine", value=1 if ok else 0, comment=f"{valideur}:{decision_id}")
+def valider(decision_id: str, trace_id: str, valideur: str, ok: bool, motif: str = ""):
+    """Validation ou refus humain : note dans Langfuse avec le motif (relu ensuite par l'orchestrateur via vague.retours)."""
+    lf.create_score(trace_id=trace_id, name="validation_humaine", value=1 if ok else 0,
+                    comment=f"{valideur}:{decision_id}" + (f" | motif : {motif}" if motif else ""))
     lf.flush()
 
 

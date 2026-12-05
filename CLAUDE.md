@@ -60,8 +60,15 @@ streamlit run pipeline/app.py
 - Gros inserts depuis le Wi-Fi du lieu : par paquets de 20 000 lignes.
 
 ## Reste à faire
-1. Étape 3 : le job Timestral lit l'historique dans ClickHouse et y réécrit ses quantiles (plus de parquet intermédiaire).
-2. Étape 4 : outil SQL en lecture seule pour l'agent (utilisateur `readonly = 1`, vues uniquement, `max_execution_time`).
+1. FAIT : `pipeline/prevoir_clickhouse.py` lit `vague.surveillance` et réécrit la prévision de la semaine dans `vague.previsions` (dép. 36 s, rég. 4 s).
+2. FAIT : outil `requete_sql` de l'agent → `db.requete_lecture` : SELECT seul, base `vague` seule, pas de fonction de table externe
+   ni `system.` ni `SETTINGS`, `readonly = 2`, 5 s max. Tests : `pipeline/test_sql_agent.py` (8 attaques bloquées),
+   `pipeline/test_question_agent.py` (question libre, aucun plan enregistré).
+2bis. FAIT (14 h) : multi-agents `pipeline/orchestrateur.py`. Mistral Large 4 orchestre (annonce son plan) et delegue a
+   agent_prevision (Timestral via `prevoir_clickhouse.prevoir`), agent_donnees (Mistral Small + SQL lecture seule),
+   agent_critique (Mistral Small + garde-fous, peut rejeter), agent_redacteur (Mistral Small ; la fourchette est ecrite par le code,
+   jamais par le modele). Cout par run : `cost_details` sur chaque appel + score Langfuse `cout_run_usd` (~0,26 $, ~3 min).
+   `vague.previsions` porte `cree_le`, `modele`, `mode_calcul` (backtest / temps_reel). L'app lance l'orchestrateur.
 3. Validations humaines dans une table en ajout seul (`vague.validations`) au lieu de `ALTER UPDATE`.
 4. Démo : afficher la requête SQL et son temps sous chaque bloc de l'app ; préparer le pitch.
 

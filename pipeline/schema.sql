@@ -48,6 +48,12 @@ CREATE TABLE IF NOT EXISTS vague.decisions (
     statut LowCardinality(String), valide_par String DEFAULT '', valide_le Nullable(DateTime)
 ) ENGINE = MergeTree ORDER BY (date_prevision, zone, ts);
 
+-- 3bis. Retours humains (ajout seul) : chaque validation ou refus, avec son motif ; relus par l'orchestrateur avant de decider
+CREATE TABLE IF NOT EXISTS vague.retours (
+    ts DateTime DEFAULT now(), decision_id String, zone String, niveau_reponse LowCardinality(String),
+    decision LowCardinality(String), motif String, valide_par String, langfuse_trace_id String
+) ENGINE = MergeTree ORDER BY (zone, ts);
+
 -- ============ Vues de decision (toute la logique est en SQL) ============
 
 -- A. Auto-calibration : facteur d'elargissement de la fourchette, appris sur les saisons PASSEES uniquement
