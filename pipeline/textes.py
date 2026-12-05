@@ -1,0 +1,183 @@
+"""Tous les textes visibles de l'app, au meme endroit. Cles en francais (code), valeurs en anglais (affichage).
+Pour revenir au francais : remplacer les valeurs de ce fichier, rien d'autre a toucher dans app.py."""
+
+FORMAT_DATE = "%b %d, %Y"        # Nov 23, 2026
+FORMAT_DATE_COURT = "%b %d"      # Nov 23
+
+T = {
+    # ---------- general ----------
+    "titre_page": "OGUR",
+    "erreur_clickhouse": "ClickHouse is unreachable, so live figures cannot be shown. Check the connection or the .env keys, then reload. Detail: {e}",
+    "aucune_donnee": "No forecast found in ClickHouse yet. Run pipeline/load_clickhouse.py, then reload.",
+
+    # ---------- business labels (display only; internal keys stay in French) ----------
+    "niveau": {"alerte": "Alert", "pre_alerte": "Early warning", "sous_seuil": "Below threshold"},
+    "niveau_action": {"alerte": "Alert: act", "pre_alerte": "Early warning: prepare", "sous_seuil": "Below threshold"},
+    "verdict_plan": {"confirmee": "Wave arrived", "fausse_alerte": "No wave", "deja_en_vague": "Already in a wave", "en_attente": "Pending"},
+    "reponse": {"vigilance": "Watch", "tension": "Strain", "crise": "Crisis"},
+    "statut": {"en_attente": "Pending review", "valide": "Approved", "refuse": "Rejected", "rejeu": "Replay"},
+    "retour": {"refuse": "Rejection", "valide": "Approval", "compte_rendu": "Field report"},
+    "cles_action": {"echeance": "Deadline", "modalites": "How", "details": "Details", "responsable": "Owner", "cible": "Target"},
+
+    # ---------- view selector ----------
+    "vue_libelle": "Viewing as",
+    "vue_aide": "ARS = Agence régionale de santé, the Regional Health Agency that runs hospitals in each French region. "
+                "The National unit sees every department; an ARS sees and approves only its own.",
+    "vue_nationale": "National unit",
+    "vue_ars": "ARS {r}",
+
+    # ---------- hero ----------
+    "accroche": "See the wave three weeks before it reaches the emergency room.",
+    "direct": "Live",
+    "france": "All of France",
+    "nb_dep": "{n} departments",
+    "donnees_du": "data as of {d}",
+    "kpi_alerte": "in alert",
+    "kpi_pre_alerte": "in early warning",
+    "kpi_sous_seuil": "below threshold",
+    "gain_avance": "ahead of the wave",
+    "gain_avance_c": "{p}% seen 2 weeks ahead",
+    "gain_fausses": "fewer false alarms",
+    "gain_fausses_c": "{a}% vs {b}% (naive baseline)",
+    "gain_ratees": "fewer missed waves",
+    "gain_ratees_c": "{a} vs {b} in {s}",
+    "gain_erreur": "lower forecast error",
+    "gain_erreur_c": "at 2 weeks, vs naive baseline",
+    "suffixe_jours": " days",
+
+    # ---------- tabs ----------
+    "onglets": ["Map", "All departments", "Action plans", "Replay the winter", "Method"],
+
+    # ---------- department card ----------
+    "fiche_titre": "Department card",
+    "fiche_borne": "Upper bound · 2 wk",
+    "fiche_borne_d": "of last season's peak",
+    "fiche_centrale": "Central forecast",
+    "fiche_centrale_d": "today: {v}",
+    "fiche_seuil": "Alert threshold",
+    "fiche_seuil_d": "50% of the peak",
+    "fiche_tendance": "Trend",
+    "fiche_tendance_d": "in 2 weeks",
+    "serie_prevision": "Forecast and upper range",
+    "serie_observe": "Observed",
+    "serie_seuil": "Alert threshold",
+    "survol_date": "%{x|%b %d, %Y}",
+    "fiche_confirmees": "Confirmed alerts here since 2023",
+    "fiche_erreurs": "Errors here (false alarms + missed waves)",
+    "vs_naif": "{d:+d} vs naive baseline",
+    "fiche_bilan_indispo": "Track record unavailable for this department.",
+
+    # ---------- map tab ----------
+    "carte_survol": "<b>%{location}</b><br>%{customdata[0]}<br>Upper bound: %{z:.0f}% of the peak<extra></extra>",
+    "carte_echelle": "% of peak",
+    "ou_agir": "Where to act first",
+    "ou_agir_s": "Upper bound at 2 weeks, as a % of last year's peak. Click a department to open its card.",
+    "departements": "Departments",
+
+    # ---------- all departments tab ----------
+    "filtre_niveau": "Level at 3 weeks",
+    "filtre_cherche": "Search",
+    "filtre_cherche_p": "Department name",
+    "filtre_mini": "Minimum upper bound (% of peak)",
+    "col_dep": "Department",
+    "col_niveau": "Level",
+    "col_auj": "Today",
+    "col_2sem": "In 2 wk",
+    "col_borne": "Upper bound",
+    "col_centrale_pct": "Central (% of peak)",
+    "col_borne_pct": "Upper bound (% of peak)",
+    "export": "Export as CSV",
+    "export_nom": "ogur_departments_{d}.csv",
+    "liste_note": "{n} / {t} departments · click a row to open the card",
+    "liste_vide": "No department matches these filters.",
+
+    # ---------- action plans tab ----------
+    "etapes": [("Forecast", "Timestral-209M"), ("Re-read", "track record and past rejections"), ("Query", "read-only SQL"),
+               ("Critique", "can block a plan"), ("Draft", "pending human approval")],
+    "vue_ars_note": "{r} view: only the plans for your {n} departments are shown and approved here.",
+    "lancer": "Analyze the week and propose plans",
+    "run_cours": "Agents at work (about 1 to 3 minutes)",
+    "run_fini": "Done: {n} plan(s) drafted in {s:.0f} s",
+    "run_erreur": "The agents stopped with an error: {e}",
+    "plans_proposes": "Plans proposed",
+    "duree": "Duration",
+    "cout": "Cost",
+    "raisonnement": "Full reasoning: plan, feedback re-read, forecast, SQL",
+    "col_fourchette": "Range",
+    "col_chiffres": "Verified figures",
+    "trace_langfuse": "Langfuse trace",
+    "a_valider": "To approve ({n})",
+    "a_valider_vide": "No plan is waiting for approval. Run the agents above to draft this week's plans.",
+    "pourquoi": "Why this plan?",
+    "chiffres_verifies": "Verified figures: {p:.0f}%",
+    "commentaire": "Comment (re-read by the agent on the next run)",
+    "valider": "Approve and send",
+    "refuser": "Reject",
+    "toast_valide": "Approved. Sending is simulated.",
+    "toast_refuse": "Rejected. The agent will re-read your reason.",
+    "plans_fr": "Plans drafted before the switch to English are shown as written, in French.",
+    "cr_titre": "Field report",
+    "cr_sous": "What really happened after a plan. The agent re-reads these reports before every new decision.",
+    "cr_plan": "Plan",
+    "cr_aucun": "No approved plan yet",
+    "cr_realise": "Actions carried out",
+    "cr_realise_o": ["All", "Some", "None"],
+    "cr_vague": "Did the wave arrive?",
+    "cr_vague_o": ["Yes", "Not yet", "No"],
+    "cr_texte": "Report",
+    "cr_texte_p": "E.g. 12 beds opened at Melun hospital, ER saturated from Tuesday, extra staff arrived too late...",
+    "cr_envoyer": "Send to the agent",
+    "cr_valider_avant": "Approve a plan first.",
+    "cr_ecrire": "Write the report first.",
+    "cr_contenu": "Actions carried out: {r} · Wave arrived: {v} · {t}",
+    "toast_cr": "Field report sent for {z}. The agent will re-read it on the next run.",
+    "relira": "What the agent will re-read on the next run ({n})",
+    "col_date": "Date",
+    "col_type": "Type",
+    "col_contenu": "Content",
+    "journal": "Decision log",
+    "col_statut": "Status",
+    "col_valide_par": "Approved by",
+
+    # ---------- replay tab ----------
+    "etat": {0: "Calm", 1: "OGUR early warning", 2: "OGUR alert", 3: "Wave in progress"},
+    "etat_legende": {0: "Calm", 1: "OGUR early warning", 2: "OGUR alert", 3: "Wave actually in progress"},
+    "verdict_rejeu": {"bonne_alerte": "alert confirmed 3 wk later", "fausse_alerte": "False alarm", "ratee": "Missed wave",
+                      "calme_correct": "calm, rightly so", "en_vague": "Already in a wave", "en_attente": "Pending"},
+    "rejeu_semaine": "<b>Week of {d}</b>   ·   OGUR: {a} confirmed, {b} false, {c} missed   ·   Naive baseline: {x}, {y}, {z}",
+    "rejeu_titre": "Replay winter {s}",
+    "rejeu_sous": "Press play: every Monday OGUR decides; three weeks later, reality judges. Nothing is learned from this season.",
+    "lecture": "▶  Play",
+    "pause": "❚❚",
+    "rejeu_vide": "No verdict is available for season {s} yet.",
+    "saison_titre": "Season after season",
+    "serie_ogur": "OGUR · {n}",
+    "serie_naif": "Naive baseline · {n}",
+    "series_saison": {"conf": "confirmed", "faux": "false alarms", "rate": "missed waves"},
+    "survol_barre": "%{x}<br>%{fullData.name}: %{y}<extra></extra>",
+    "agent_realite": "The agent against reality",
+    "semaine": "Week",
+    "rejeu_bilan": "{ok} confirmed out of {jug} judged · verdicts sent to Langfuse",
+    "synthese_agent": "Read the agent's summary",
+    "rejeu_agent_vide": "No agent replay recorded yet (pipeline/rejeu_agent.json).",
+
+    # ---------- method tab ----------
+    "methode": [("Data", "ClickHouse", "Automatic ingestion, decision logic 100% in SQL"),
+                ("Forecast", "Timestral-209M", "21 quantiles, SOS Médecins and school holidays"),
+                ("Decision", "Mistral Large 4", "Agents, mandatory human approval"),
+                ("Oversight", "Langfuse", "Traces, approvals and verdicts as scores")],
+    "gain_titre": "Error reduction vs naive baseline",
+    "couverture_titre": "Weeks below the upper bound",
+    "horizon": "{h} wk",
+    "survol_pct": "%{x}<br>%{fullData.name}: %{y:.1f}%<extra></extra>",
+    "fiabilite_indispo": "Reliability figures unavailable: {e}",
+    "limites": "Known limitations",
+    "limites_txt": "- Data is consolidated after the fact: the backtest does not exactly replay what was published each Monday.\n"
+                   "- No hospital-level data: the split within a department is not forecast.\n"
+                   "- 2023-24 is calibrated on a single season, so it is more cautious.\n"
+                   "- A q90 version (44% false alarms) was abandoned.",
+
+    # ---------- query footer ----------
+    "requete": "query",
+    "requete_sql": "Show SQL",
+}

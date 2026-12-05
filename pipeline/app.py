@@ -3,18 +3,18 @@ import streamlit.components.v1 as components
 from html import escape
 import db
 from regions import REGIONS, REGION_DE
+from textes import T, FORMAT_DATE, FORMAT_DATE_COURT
 
-st.set_page_config(page_title="OGUR", page_icon="〰", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title=T["titre_page"], page_icon="〰", layout="wide", initial_sidebar_state="collapsed")
 ICI = os.path.dirname(__file__)
 K = json.load(open(os.path.join(ICI, "chiffres_cles.json"), encoding="utf-8"))
 
 NAVY, BLEU, CREME, CARTE, LIGNE, GRIS = "#14213D", "#1F3A68", "#FBF8F1", "#FFFDF8", "#E7DFCF", "#8C8578"
 BRIQUE, OCRE, SAUGE, CIEL, SABLE = "#B4442E", "#C98A2B", "#6B8F71", "#A9BCD6", "#ECE4D4"
 GEOJSON = "https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/departements-version-simplifiee.geojson"
-NIVEAUX = {"alerte": "Alerte", "pre_alerte": "Pré-alerte"}
-COUL_NIVEAU = {"Alerte": BRIQUE, "Pré-alerte": OCRE, "Sous le seuil": SAUGE}
-VERDICTS = {"confirmee": "Vague arrivée", "fausse_alerte": "Pas de vague", "deja_en_vague": "Déjà en vague", "en_attente": "En attente"}
-CLES = {"echeance": "Échéance", "modalites": "Modalités", "details": "Détails", "responsable": "Responsable", "cible": "Cible"}
+COUL_NIVEAU = {"alerte": BRIQUE, "pre_alerte": OCRE, "sous_seuil": SAUGE}
+VERDICTS = T["verdict_plan"]
+CLES = T["cles_action"]
 POLICES = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');"
 
 st.markdown(f"""
@@ -72,7 +72,7 @@ def section(titre, sous_titre=""):
 
 
 def pastille(niveau):
-    return f'<span class="pastille" style="background:{COUL_NIVEAU.get(niveau, GRIS)}">{niveau}</span>'
+    return f'<span class="pastille" style="background:{COUL_NIVEAU.get(niveau, GRIS)}">{T["niveau"].get(niveau, niveau)}</span>'
 
 
 def pastille_verdict(v):
@@ -87,7 +87,7 @@ def rendre_actions(actions):
     for a in actions or []:
         if isinstance(a, dict):
             titre = str(a.get("action") or a.get("titre") or a.get("description") or next(iter(a.values()), ""))
-            reste = " · ".join(f"{escape(CLES.get(str(k), str(k).capitalize()))} : {escape(str(v))}" for k, v in a.items() if str(v) != titre and v not in (None, ""))
+            reste = " · ".join(f"{escape(CLES.get(str(k), str(k).capitalize()))}: {escape(str(v))}" for k, v in a.items() if str(v) != titre and v not in (None, ""))
             lignes.append(f"<li><b>{escape(titre)}</b>" + (f'<div class="detail">{reste}</div>' if reste else "") + "</li>")
         else:
             lignes.append(f"<li>{escape(str(a))}</li>")
@@ -114,7 +114,7 @@ def geo(fig, ajuster=False):
 
 
 def niveau_lisible(x):
-    return NIVEAUX.get(x, "Sous le seuil")
+    return x if x in ("alerte", "pre_alerte") else "sous_seuil"
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -172,7 +172,7 @@ GAIN_H2 = K["dep"]["gain_vs_naif_pct"][f"{db.HOSP}|h2"]
 try:
     TAB, MS_TAB = tableau_complet()
 except Exception as e:
-    st.error(f"ClickHouse injoignable : {e}")
+    st.error(T["erreur_clickhouse"].format(e=e))
     st.stop()
 try:
     BS = bilan_saisons()
@@ -183,27 +183,31 @@ AN = DATE_PREV.year if DATE_PREV.month >= 7 else DATE_PREV.year - 1
 if len(BS):
     BS = BS[BS.saison != f"{AN}-{AN + 1}"]
 DERNIERE = BS.iloc[-1] if len(BS) else None
+SAISON_REJEU = DERNIERE.saison if DERNIERE is not None else f"{AN - 1}-{AN}"   # derniere saison complete, jamais en dur
+SAISON_COURT = SAISON_REJEU[:5] + SAISON_REJEU[-2:]                              # 2025-2026 -> 2025-26
 TAB["region"] = TAB.zone.map(REGION_DE)
 _, choix_col = st.columns([3, 1])
-REGION = choix_col.selectbox("Vue", ["Cellule nationale"] + [f"ARS {k}" for k in REGIONS], key="region", label_visibility="collapsed")
-NATIONAL = REGION == "Cellule nationale"
-ZONES = set(TAB.zone) if NATIONAL else set(REGIONS[REGION[4:]])
+REGION = choix_col.selectbox(T["vue_libelle"], [""] + list(REGIONS), key="region", label_visibility="collapsed",
+                             format_func=lambda r: T["vue_ars"].format(r=r) if r else T["vue_nationale"])
+NATIONAL = REGION == ""
+ZONES = set(TAB.zone) if NATIONAL else set(REGIONS[REGION])
+NOM_VUE = T["vue_nationale"] if NATIONAL else T["vue_ars"].format(r=REGION)
 TAB_R = TAB[TAB.zone.isin(ZONES)]
-VALIDEUR = "Cellule nationale" if NATIONAL else REGION
+VALIDEUR = "Cellule nationale" if NATIONAL else f"ARS {REGION}"
 NB = TAB_R.niveau.value_counts()
 BAISSE_RATEES = 100 * (1 - DERNIERE.sys_rate / DERNIERE.nai_rate) if DERNIERE is not None and DERNIERE.nai_rate else 0
 RATIO_FAUSSES = N1["pct_fausses"] / AL["pct_fausses"] if AL["pct_fausses"] else 0
 
 
-@st.dialog("Fiche département", width="large")
+@st.dialog(T["fiche_titre"], width="large")
 def fiche(zone):
     r = TAB[TAB.zone == zone].iloc[0]
     html(f"""<div style="display:flex;align-items:baseline;gap:12px"><span style="font-family:'Source Serif 4',Georgia,serif;font-size:1.9rem;font-weight:600">{zone}</span>{pastille(r.niveau)}</div>
     <div class="grille g4">
-      <div class="carte"><div class="surtitre">Borne haute · 2 sem.</div><div class="chiffre">{r.jauge_haute_pct:.0f} %</div><div class="detail">du pic passé</div></div>
-      <div class="carte"><div class="surtitre">Prévision centrale</div><div class="chiffre">{r.q50:.0f}</div><div class="detail">aujourd'hui : {r.dernier:.0f}</div></div>
-      <div class="carte"><div class="surtitre">Seuil d'alerte</div><div class="chiffre">{r.pic_saison_precedente / 2:.0f}</div><div class="detail">50 % du pic</div></div>
-      <div class="carte"><div class="surtitre">Tendance</div><div class="chiffre">{'↗' if r.q50 > r.dernier else '↘'} {100 * (r.q50 / r.dernier - 1) if r.dernier else 0:+.0f} %</div><div class="detail">dans 2 semaines</div></div>
+      <div class="carte"><div class="surtitre">{T["fiche_borne"]}</div><div class="chiffre">{r.jauge_haute_pct:.0f}%</div><div class="detail">{T["fiche_borne_d"]}</div></div>
+      <div class="carte"><div class="surtitre">{T["fiche_centrale"]}</div><div class="chiffre">{r.q50:.0f}</div><div class="detail">{T["fiche_centrale_d"].format(v=f"{r.dernier:.0f}")}</div></div>
+      <div class="carte"><div class="surtitre">{T["fiche_seuil"]}</div><div class="chiffre">{r.pic_saison_precedente / 2:.0f}</div><div class="detail">{T["fiche_seuil_d"]}</div></div>
+      <div class="carte"><div class="surtitre">{T["fiche_tendance"]}</div><div class="chiffre">{'↗' if r.q50 > r.dernier else '↘'} {100 * (r.q50 / r.dernier - 1) if r.dernier else 0:+.0f}%</div><div class="detail">{T["fiche_tendance_d"]}</div></div>
     </div>""")
     d = courbe_zone(zone).copy()
     d["date_cible"] = pd.to_datetime(d.date_cible)
@@ -215,18 +219,18 @@ def fiche(zone):
     for k, (_, g) in enumerate(d.groupby("segment")):
         fig.add_scatter(x=g.date_cible, y=g.q90_corrige, mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip")
         fig.add_scatter(x=g.date_cible, y=g.q50, fill="tonexty", fillcolor="rgba(169,188,214,0.35)", mode="lines+markers" if len(g) < 3 else "lines",
-                        line=dict(color=BLEU, dash="dot", width=2), name="Prévision et fourchette haute", showlegend=k == 0, legendgroup="p")
-        fig.add_scatter(x=g.date_cible, y=g.reel, name="Observé", mode="lines", line=dict(color=NAVY, width=2.5), showlegend=k == 0, legendgroup="o")
-        fig.add_scatter(x=g.date_cible, y=g.seuil_alerte, name="Seuil", mode="lines", line=dict(color=BRIQUE, width=1.2, dash="dash"), showlegend=k == 0, legendgroup="s")
+                        line=dict(color=BLEU, dash="dot", width=2), name=T["serie_prevision"], showlegend=k == 0, legendgroup="p")
+        fig.add_scatter(x=g.date_cible, y=g.reel, name=T["serie_observe"], mode="lines", line=dict(color=NAVY, width=2.5), showlegend=k == 0, legendgroup="o")
+        fig.add_scatter(x=g.date_cible, y=g.seuil_alerte, name=T["serie_seuil"], mode="lines", line=dict(color=BRIQUE, width=1.2, dash="dash"), showlegend=k == 0, legendgroup="s")
     fig.update_layout(hovermode="x unified")
     st.plotly_chart(mise_en_forme(fig, 320), width="stretch", config={"displayModeBar": False})
     try:
         bz = bilan_zone(zone)
         tot = bz.sum(numeric_only=True)
         c1, c2 = st.columns(2)
-        c1.metric("Alertes confirmées ici depuis 2023", int(tot.confirmees), delta=f"{int(tot.confirmees - tot.naif_confirmees):+d} vs naïf")
-        c2.metric("Erreurs ici (fausses + ratées)", int(tot.fausses + tot.ratees),
-                  delta=f"{int(tot.fausses + tot.ratees - tot.naif_fausses - tot.naif_ratees):+d} vs naïf", delta_color="inverse")
+        c1.metric(T["fiche_confirmees"], int(tot.confirmees), delta=T["vs_naif"].format(d=int(tot.confirmees - tot.naif_confirmees)))
+        c2.metric(T["fiche_erreurs"], int(tot.fausses + tot.ratees),
+                  delta=T["vs_naif"].format(d=int(tot.fausses + tot.ratees - tot.naif_fausses - tot.naif_ratees)), delta_color="inverse")
     except Exception:
         pass
 
@@ -237,12 +241,13 @@ def ouvrir(cle):
 
 
 compteurs = "".join(f"""<div class="kpi"><div class="kpi-n" style="color:{c}" data-n="{n}">0</div><div class="kpi-l">{l}</div></div>"""
-                    for n, l, c in [(NB.get("Alerte", 0), "en alerte", BRIQUE), (NB.get("Pré-alerte", 0), "en pré-alerte", OCRE), (NB.get("Sous le seuil", 0), "sous le seuil", SAUGE)])
+                    for n, l, c in [(NB.get("alerte", 0), T["kpi_alerte"], BRIQUE), (NB.get("pre_alerte", 0), T["kpi_pre_alerte"], OCRE), (NB.get("sous_seuil", 0), T["kpi_sous_seuil"], SAUGE)])
 gains = "".join(f"""<div class="gain"><div class="gain-n" data-n="{n}" data-pre="{pre}" data-suf="{suf}">{pre}0{suf}</div><div class="gain-l">{l}</div><div class="gain-c">{c}</div></div>"""
-                for n, pre, suf, l, c in [(PA["avance_med"], "", " j", "d'avance sur la vague", f"{PA['pct14']} % vues 2 semaines avant"),
-                                          (round(RATIO_FAUSSES), "÷", "", "fausses alertes", f"{AL['pct_fausses']:.0f} % contre {N1['pct_fausses']:.0f} % (naïf)"),
-                                          (round(BAISSE_RATEES), "−", " %", "de vagues ratées", f"{int(DERNIERE.sys_rate) if DERNIERE is not None else 0} contre {int(DERNIERE.nai_rate) if DERNIERE is not None else 0} en 2025-26"),
-                                          (round(GAIN_H2), "−", " %", "d'erreur de prévision", "à 2 semaines, vs naïf")])
+                for n, pre, suf, l, c in [(PA["avance_med"], "", T["suffixe_jours"], T["gain_avance"], T["gain_avance_c"].format(p=PA["pct14"])),
+                                          (round(RATIO_FAUSSES), "", "×", T["gain_fausses"], T["gain_fausses_c"].format(a=f"{AL['pct_fausses']:.0f}", b=f"{N1['pct_fausses']:.0f}")),
+                                          (round(BAISSE_RATEES), "−", "%", T["gain_ratees"], T["gain_ratees_c"].format(
+                                              a=int(DERNIERE.sys_rate) if DERNIERE is not None else 0, b=int(DERNIERE.nai_rate) if DERNIERE is not None else 0, s=SAISON_COURT)),
+                                          (round(GAIN_H2), "−", "%", T["gain_erreur"], T["gain_erreur_c"])])
 components.html(f"""
 <style>
 {POLICES}
@@ -284,8 +289,8 @@ body {{ font-family: Inter, system-ui, sans-serif; color: {NAVY}; background: tr
         <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M2 19 Q8 7 15 15 T28 11" stroke="{NAVY}" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="28" cy="11" r="2.4" fill="{BRIQUE}"/></svg></div>
         <div class="nom">OGUR</div>
       </div>
-      <div class="accroche">Voir la vague trois semaines avant qu'elle n'arrive aux urgences.</div>
-      <div class="direct"><span class="point"></span>En direct · {'France entière' if NATIONAL else REGION} · {len(TAB_R)} départements · données du {pd.Timestamp(K['dep']['actuel']['date_donnees']).strftime('%d/%m/%Y')}</div>
+      <div class="accroche">{T["accroche"]}</div>
+      <div class="direct"><span class="point"></span>{T['direct']} · {T['france'] if NATIONAL else NOM_VUE} · {T['nb_dep'].format(n=len(TAB_R))} · {T['donnees_du'].format(d=pd.Timestamp(K['dep']['actuel']['date_donnees']).strftime(FORMAT_DATE))}</div>
     </div>
     <div class="kpis">{compteurs}</div>
   </div>
@@ -302,62 +307,61 @@ document.querySelectorAll('[data-n]').forEach((el, i) => {{
 </script>
 """, height=392)
 
-o1, o2, o3, o4, o5 = st.tabs(["Carte", "Tous les départements", "Plans d'action", "Rejouer l'hiver", "Méthode"])
+o1, o2, o3, o4, o5 = st.tabs(T["onglets"])
 
 with o1:
     c1, c2 = st.columns([1.25, 1])
     with c1:
         carte = go.Figure(go.Choropleth(geojson=GEOJSON, featureidkey="properties.nom", locations=TAB_R.zone, z=TAB_R.jauge_haute_pct,
                                         zmin=0, zmax=120, colorscale=[[0, "#F1EADB"], [0.42, CIEL], [0.7, OCRE], [1, BRIQUE]],
-                                        marker_line_color=CREME, marker_line_width=0.6, customdata=TAB_R[["niveau", "jauge_centrale_pct"]],
-                                        hovertemplate="<b>%{location}</b><br>%{customdata[0]}<br>Borne haute : %{z:.0f} % du pic<extra></extra>",
-                                        colorbar=dict(title=dict(text="% du pic", font=dict(size=11)), thickness=10, len=0.55, x=0.95, outlinewidth=0)))
+                                        marker_line_color=CREME, marker_line_width=0.6, customdata=np.c_[TAB_R.niveau.map(T["niveau"]), TAB_R.jauge_centrale_pct],
+                                        hovertemplate=T["carte_survol"],
+                                        colorbar=dict(title=dict(text=T["carte_echelle"], font=dict(size=11)), thickness=10, len=0.55, x=0.95, outlinewidth=0)))
         st.plotly_chart(mise_en_forme(geo(carte, not NATIONAL), 520, legende=False), width="stretch", config={"displayModeBar": False, "scrollZoom": False})
     with c2:
-        section("Où agir d'abord", "Borne haute à 2 semaines, en % du pic de l'an dernier. Cliquez pour ouvrir la fiche.")
+        section(T["ou_agir"], T["ou_agir_s"])
         top = TAB_R.sort_values("jauge_haute_pct", ascending=False).head(12)
-        st.pills("Départements", [f"{z} · {j:.0f} %" for z, j in zip(top.zone, top.jauge_haute_pct)], key="pick_carte",
+        st.pills(T["departements"], [f"{z} · {j:.0f}%" for z, j in zip(top.zone, top.jauge_haute_pct)], key="pick_carte",
                  on_change=ouvrir, args=("pick_carte",), label_visibility="collapsed")
-        html(f"""<div class="legende" style="margin-top:1rem"><span><i style="background:{BRIQUE}"></i>Alerte : agir</span>
-        <span><i style="background:{OCRE}"></i>Pré-alerte : préparer</span><span><i style="background:{SAUGE}"></i>Sous le seuil</span></div>""")
+        html('<div class="legende" style="margin-top:1rem">' + "".join(f'<span><i style="background:{COUL_NIVEAU[k]}"></i>{T["niveau_action"][k]}</span>'
+                                                               for k in COUL_NIVEAU) + "</div>")
         html("".join(f"""<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid {LIGNE};font-size:0.88rem">
             <span>{z}</span>{pastille(n)}</div>""" for z, n in zip(top.zone.head(5), top.niveau.head(5))))
 
 with o2:
     f1, f2, f3 = st.columns([1.2, 1.2, 1])
-    choix = f1.multiselect("Niveau à 3 semaines", ["Alerte", "Pré-alerte", "Sous le seuil"], default=["Alerte", "Pré-alerte"])
-    cherche = f2.text_input("Rechercher", "", placeholder="Nom du département")
-    mini = f3.slider("Borne haute minimale (% du pic)", 0, 150, 0, 10)
+    choix = f1.multiselect(T["filtre_niveau"], list(COUL_NIVEAU), default=["alerte", "pre_alerte"], format_func=T["niveau"].get)
+    cherche = f2.text_input(T["filtre_cherche"], "", placeholder=T["filtre_cherche_p"])
+    mini = f3.slider(T["filtre_mini"], 0, 150, 0, 10)
     t = TAB_R[TAB_R.niveau.isin(choix) & (TAB_R.jauge_haute_pct >= mini)]
     if cherche:
         t = t[t.zone.str.contains(cherche, case=False)]
-    vue = pd.DataFrame({"Département": t.zone, "Niveau": t.niveau, "Aujourd'hui": t.dernier, "Dans 2 sem.": t.q50,
-                        "Borne haute": t.q90_corrige, "Centrale (% du pic)": t.jauge_centrale_pct, "Borne haute (% du pic)": t.jauge_haute_pct}).reset_index(drop=True)
-    conf = {c: st.column_config.NumberColumn(format="%.0f") for c in ["Aujourd'hui", "Dans 2 sem.", "Borne haute"]}
-    conf.update({c: st.column_config.ProgressColumn(format="%.0f %%", min_value=0, max_value=150) for c in ["Centrale (% du pic)", "Borne haute (% du pic)"]})
+    vue = pd.DataFrame({T["col_dep"]: t.zone, T["col_niveau"]: t.niveau.map(T["niveau"]), T["col_auj"]: t.dernier, T["col_2sem"]: t.q50,
+                        T["col_borne"]: t.q90_corrige, T["col_centrale_pct"]: t.jauge_centrale_pct, T["col_borne_pct"]: t.jauge_haute_pct}).reset_index(drop=True)
+    conf = {c: st.column_config.NumberColumn(format="%.0f") for c in [T["col_auj"], T["col_2sem"], T["col_borne"]]}
+    conf.update({c: st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=150) for c in [T["col_centrale_pct"], T["col_borne_pct"]]})
     sel = st.dataframe(vue, width="stretch", hide_index=True, height=min(520, 38 + 35 * max(len(vue), 1)), on_select="rerun",
                        selection_mode="single-row", key="liste", column_config=conf)
     lignes = list(sel.selection.rows) if sel is not None else []
     if lignes:
-        z = vue.iloc[lignes[0]]["Département"]
+        z = vue.iloc[lignes[0]][T["col_dep"]]
         if st.session_state.get("derniere_ligne") != z:
             st.session_state["derniere_ligne"] = z
             st.session_state["fiche_a_ouvrir"] = z
     else:
         st.session_state["derniere_ligne"] = None
     d1, d2 = st.columns([1, 3])
-    d1.download_button("Exporter en CSV", vue.to_csv(index=False, sep=";").encode("utf-8-sig"), file_name=f"ogur_{DATE_PREV.strftime('%Y%m%d')}.csv", mime="text/csv")
-    d2.caption(f"{len(vue)} / {len(TAB_R)} départements · cliquez une ligne pour la fiche · `vague.tableau` en {MS_TAB:.0f} ms")
+    d1.download_button(T["export"], vue.to_csv(index=False).encode("utf-8-sig"), file_name=T["export_nom"].format(d=DATE_PREV.strftime("%Y%m%d")), mime="text/csv")
+    d2.caption(T["liste_note"].format(n=len(vue), t=len(TAB_R)) + f" · `vague.tableau` {MS_TAB:.0f} ms")
 
 with o3:
     html("".join(["""<div class="grille g5">"""] + [f"""<div class="carte"><div class="etape-num">{i}</div><div class="libelle">{a}</div><div class="detail">{b}</div></div>"""
-                  for i, (a, b) in enumerate([("Prévoir", "Timestral-209M"), ("Interroger", "SQL en lecture seule"), ("Se relire", "bilan et refus passés"),
-                                              ("Critiquer", "peut bloquer un plan"), ("Rédiger", "en attente de validation")], 1)] + ["</div>"]))
+                  for i, (a, b) in enumerate(T["etapes"], 1)] + ["</div>"]))
     if not NATIONAL:
-        html(f'<div class="note">Vue {REGION} : seuls les plans de vos {len(ZONES)} départements sont affichés et validés ici.</div>')
-    if st.button("Analyser la semaine et proposer les plans  →"):
+        html(f'<div class="note">{T["vue_ars_note"].format(r=NOM_VUE, n=len(ZONES))}</div>')
+    if st.button(T["lancer"]):
         import orchestrateur
-        with st.spinner("Les agents travaillent (environ une minute)..."):
+        with st.spinner(T["run_cours"] + "…"):
             out = orchestrateur.lancer()
             orchestrateur.lf.flush()
         try:
@@ -368,10 +372,10 @@ with o3:
     if "run" in st.session_state:
         o = st.session_state["run"]
         r1, r2, r3 = st.columns(3)
-        r1.metric("Plans proposés", len(o["plans"])); r2.metric("Durée", f"{o['duree_s']:.0f} s"); r3.metric("Coût", f"{o['cout_usd']:.3f} $")
+        r1.metric(T["plans_proposes"], len(o["plans"])); r2.metric(T["duree"], f"{o['duree_s']:.0f} s"); r3.metric(T["cout"], f"${o['cout_usd']:.3f}")
         with st.container(border=True):
             st.markdown(o["synthese"])
-        with st.expander("Raisonnement complet : plan, retours relus, prévision, SQL"):
+        with st.expander(T["raisonnement"]):
             st.markdown("\n".join(f"- {e}" for e in o.get("plan", [])))
             if o.get("retours"):
                 st.dataframe(pd.DataFrame(o["retours"]), width="stretch", hide_index=True)
@@ -380,10 +384,10 @@ with o3:
             for q in o.get("requetes", []):
                 st.code(q["sql"], language="sql")
             if o.get("plans"):
-                st.dataframe(pd.DataFrame([dict(Département=p["zone"], Niveau=p["niveau"], Fourchette=p.get("fourchette", ""),
-                                                **{"Chiffres vérifiés": p.get("chiffres_verifies")}) for p in o["plans"]]), width="stretch", hide_index=True)
+                st.dataframe(pd.DataFrame([{T["col_dep"]: p["zone"], T["col_niveau"]: T["reponse"].get(p["niveau"], p["niveau"]), T["col_fourchette"]: p.get("fourchette", ""),
+                                            T["col_chiffres"]: p.get("chiffres_verifies")} for p in o["plans"]]), width="stretch", hide_index=True)
         if o.get("url"):
-            st.markdown(f"[Trace Langfuse →]({o['url']})")
+            st.markdown(f"[{T['trace_langfuse']}]({o['url']})")
 
     try:
         dec = db.lister_decisions()
@@ -392,79 +396,82 @@ with o3:
     if len(dec):
         dec = dec[dec.zone.isin(ZONES)]
     attente = dec[dec.statut == "en_attente"].drop_duplicates("zone") if len(dec) and "statut" in dec else pd.DataFrame()
-    section(f"À valider ({len(attente)})")
+    section(T["a_valider"].format(n=len(attente)))
     for _, r in attente.iterrows():
         p = json.loads(r.plan)
-        with st.expander(f"{r.zone}  ·  {r.niveau_reponse}"):
+        with st.expander(f"{r.zone}  ·  {T['reponse'].get(r.niveau_reponse, r.niveau_reponse)}"):
             a, b = st.columns([1.4, 1])
             with a:
                 html(rendre_actions(p.get("actions")))
-                with st.popover("Pourquoi ce plan ?"):
+                with st.popover(T["pourquoi"]):
                     st.write(p["justification"])
             with b:
                 st.info(p["message_directeurs"])
                 if "chiffres_verifies" in p:
-                    st.progress(min(1.0, float(p["chiffres_verifies"])), text=f"Chiffres vérifiés : {100 * p['chiffres_verifies']:.0f} %")
-            motif = st.text_input("Commentaire (relu par l'agent au prochain run)", key="m" + str(r.id))
+                    st.progress(min(1.0, float(p["chiffres_verifies"])), text=T["chiffres_verifies"].format(p=100 * p["chiffres_verifies"]))
+            motif = st.text_input(T["commentaire"], key="m" + str(r.id))
             b1, b2, _ = st.columns([1, 1, 3])
-            for ok, lib, col in [(True, "Valider et envoyer", b1), (False, "Refuser", b2)]:
+            for ok, lib, col in [(True, T["valider"], b1), (False, T["refuser"], b2)]:
                 if col.button(lib, key=("v" if ok else "r") + str(r.id)):
                     from agent import valider
                     db.maj_statut(str(r.id), "valide" if ok else "refuse", VALIDEUR)
                     db.enregistrer_retour(str(r.id), r.zone, r.niveau_reponse, "valide" if ok else "refuse", motif, VALIDEUR, r.langfuse_trace_id)
                     valider(str(r.id), r.langfuse_trace_id, VALIDEUR, ok, motif)
-                    st.toast("Validé, envoi simulé." if ok else "Refusé : l'agent relira le motif.", icon="✅" if ok else "↩️")
-    section("Compte rendu terrain", "Ce qui s'est vraiment passé après un plan. L'agent relit ces retours avant chaque nouvelle décision.")
+                    st.toast(T["toast_valide"] if ok else T["toast_refuse"])
+    section(T["cr_titre"], T["cr_sous"])
     valides = dec[dec.statut == "valide"].drop_duplicates("zone") if len(dec) and "statut" in dec else pd.DataFrame()
-    options = [f"{r.zone} · {r.niveau_reponse} · {pd.Timestamp(r.ts).strftime('%d/%m')}" for _, r in valides.iterrows()] or ["Aucun plan validé"]
+    options = [f"{r.zone} · {T['reponse'].get(r.niveau_reponse, r.niveau_reponse)} · {pd.Timestamp(r.ts).strftime(FORMAT_DATE_COURT)}" for _, r in valides.iterrows()] or [T["cr_aucun"]]
     with st.form("compte_rendu", clear_on_submit=True, border=True):
         c1, c2, c3 = st.columns([1.6, 1, 1])
-        choix_plan = c1.selectbox("Plan concerné", options)
-        realise = c2.segmented_control("Actions réalisées", ["Toutes", "En partie", "Aucune"], default="Toutes")
-        vague = c3.segmented_control("La vague est arrivée ?", ["Oui", "Pas encore", "Non"], default="Oui")
-        texte = st.text_area("Compte rendu", placeholder="Ex. : 12 lits ouverts au CH de Melun, urgences saturées dès mardi, renforts arrivés trop tard...")
-        envoye = st.form_submit_button("Envoyer à l'agent  →")
+        choix_plan = c1.selectbox(T["cr_plan"], options)
+        realise = c2.segmented_control(T["cr_realise"], T["cr_realise_o"], default=T["cr_realise_o"][0])
+        vague = c3.segmented_control(T["cr_vague"], T["cr_vague_o"], default=T["cr_vague_o"][0])
+        texte = st.text_area(T["cr_texte"], placeholder=T["cr_texte_p"])
+        envoye = st.form_submit_button(T["cr_envoyer"])
     if envoye:
         if not len(valides):
-            st.warning("Validez d'abord un plan.")
+            st.warning(T["cr_valider_avant"])
         elif not texte.strip():
-            st.warning("Écrivez le compte rendu.")
+            st.warning(T["cr_ecrire"])
         else:
             r = valides.iloc[options.index(choix_plan)]
-            contenu = f"Actions réalisées : {realise} · Vague arrivée : {vague} · {texte.strip()}"
+            contenu = T["cr_contenu"].format(r=realise, v=vague, t=texte.strip())
             db.enregistrer_retour(str(r.id), r.zone, r.niveau_reponse, "compte_rendu", contenu, VALIDEUR, r.langfuse_trace_id)
             try:
                 from agent import lf
                 if r.langfuse_trace_id:
                     lf.create_score(trace_id=r.langfuse_trace_id, name="compte_rendu_terrain",
-                                    value={"Toutes": 1.0, "En partie": 0.5, "Aucune": 0.0}.get(realise, 0.5), comment=contenu)
+                                    value=dict(zip(T["cr_realise_o"], [1.0, 0.5, 0.0])).get(realise, 0.5), comment=contenu)
                     lf.flush()
             except Exception:
                 pass
-            st.toast(f"Compte rendu envoyé pour {r.zone} : l'agent le relira au prochain run.", icon="📨")
+            st.toast(T["toast_cr"].format(z=r.zone))
     try:
         retours = pd.DataFrame(db.retours_humains(n=8))
         if len(retours):
-            with st.expander(f"Ce que l'agent relira au prochain run ({len(retours)})"):
-                st.dataframe(retours.rename(columns={"ts": "Date", "zone": "Département", "niveau_reponse": "Niveau", "decision": "Type", "motif": "Contenu"}),
+            with st.expander(T["relira"].format(n=len(retours))):
+                retours["niveau_reponse"] = retours.niveau_reponse.map(lambda x: T["reponse"].get(x, x))
+                retours["decision"] = retours.decision.map(lambda x: T["retour"].get(x, x))
+                st.dataframe(retours.rename(columns={"ts": T["col_date"], "zone": T["col_dep"], "niveau_reponse": T["col_niveau"], "decision": T["col_type"], "motif": T["col_contenu"]}),
                              width="stretch", hide_index=True)
     except Exception:
         pass
 
     if len(dec):
-        with st.expander("Journal des décisions"):
-            st.dataframe(dec[["ts", "zone", "niveau_reponse", "statut", "valide_par"]].rename(
-                columns={"ts": "Date", "zone": "Département", "niveau_reponse": "Niveau", "statut": "Statut", "valide_par": "Validé par"}),
+        with st.expander(T["journal"]):
+            j = dec[["ts", "zone", "niveau_reponse", "statut", "valide_par"]].copy()
+            j["niveau_reponse"] = j.niveau_reponse.map(lambda x: T["reponse"].get(x, x)); j["statut"] = j.statut.map(lambda x: T["statut"].get(x, x))
+            st.dataframe(j.rename(
+                columns={"ts": T["col_date"], "zone": T["col_dep"], "niveau_reponse": T["col_niveau"], "statut": T["col_statut"], "valide_par": T["col_valide_par"]}),
                 width="stretch", hide_index=True)
 
 with o4:
-    v, ms = verdicts_saison("2025-2026")
+    v, ms = verdicts_saison(SAISON_REJEU)
     v = v.copy()
     semaines = sorted(v.date_prevision.unique())
     v["etat"] = np.select([v.dernier >= v.seuil, v.decision_modele == "alerte", v.decision_modele == "pre_alerte"], [3, 2, 1], 0)
-    v["etat_txt"] = v.etat.map({0: "Calme", 1: "Pré-alerte OGUR", 2: "Alerte OGUR", 3: "Vague en cours"})
-    v["verdict_txt"] = v.verdict_modele.map({"bonne_alerte": "alerte confirmée 3 sem. après", "fausse_alerte": "fausse alerte", "ratee": "vague ratée",
-                                             "calme_correct": "calme, à raison", "en_vague": "déjà en vague", "en_attente": "en attente"}).fillna("")
+    v["etat_txt"] = v.etat.map(T["etat"])
+    v["verdict_txt"] = v.verdict_modele.map(T["verdict_rejeu"]).fillna("")
     echelle = [[0, SABLE], [1 / 6, SABLE], [1 / 6, OCRE], [0.5, OCRE], [0.5, BRIQUE], [5 / 6, BRIQUE], [5 / 6, NAVY], [1, NAVY]]
     cum = v.assign(sc=v.verdict_modele == "bonne_alerte", sf=v.verdict_modele == "fausse_alerte", sr=v.verdict_modele == "ratee",
                    nc=v.verdict_naif == "bonne_alerte", nf=v.verdict_naif == "fausse_alerte", nr=v.verdict_naif == "ratee"
@@ -472,8 +479,7 @@ with o4:
 
     def titre(s):
         c = cum.loc[s]
-        return (f"<b>Semaine du {pd.Timestamp(s).strftime('%d/%m/%Y')}</b>   ·   OGUR : {int(c.sc)} confirmées, {int(c.sf)} fausses, {int(c.sr)} ratées"
-                f"   ·   Naïf : {int(c.nc)}, {int(c.nf)}, {int(c.nr)}")
+        return T["rejeu_semaine"].format(d=pd.Timestamp(s).strftime(FORMAT_DATE), a=int(c.sc), b=int(c.sf), c=int(c.sr), x=int(c.nc), y=int(c.nf), z=int(c.nr))
 
     def trace(s):
         w = v[v.date_prevision == s]
@@ -481,30 +487,31 @@ with o4:
                              showscale=False, marker_line_color=CREME, marker_line_width=0.6, customdata=w[["etat_txt", "verdict_txt"]],
                              hovertemplate="<b>%{location}</b><br>%{customdata[0]}<br>%{customdata[1]}<extra></extra>")
 
-    section("Rejouez l'hiver 2025-26", "Appuyez sur lecture : chaque lundi, OGUR décide ; trois semaines plus tard, la réalité juge. Rien n'est appris sur cette saison.")
-    html(f"""<div class="legende"><span><i style="background:{SABLE}"></i>Calme</span><span><i style="background:{OCRE}"></i>Pré-alerte OGUR</span>
-    <span><i style="background:{BRIQUE}"></i>Alerte OGUR</span><span><i style="background:{NAVY}"></i>Vague réellement en cours</span></div>""")
+    section(T["rejeu_titre"].format(s=SAISON_COURT), T["rejeu_sous"])
+    html('<div class="legende">' + "".join(f'<span><i style="background:{c}"></i>{T["etat_legende"][k]}</span>'
+                                           for k, c in enumerate([SABLE, OCRE, BRIQUE, NAVY])) + "</div>")
     rejeu = go.Figure(data=[trace(semaines[0])], frames=[go.Frame(data=[trace(s)], name=str(i), layout=dict(title_text=titre(s))) for i, s in enumerate(semaines)])
     rejeu.update_layout(title=dict(text=titre(semaines[0]), x=0, font=dict(size=13)),
                         updatemenus=[dict(type="buttons", direction="left", x=0, y=-0.02, xanchor="left", yanchor="top", pad=dict(r=10, t=10),
                                           bgcolor=CARTE, bordercolor=LIGNE, font=dict(color=NAVY),
-                                          buttons=[dict(label="▶  Lecture", method="animate", args=[None, dict(frame=dict(duration=700, redraw=True), transition=dict(duration=0), fromcurrent=True)]),
-                                                   dict(label="❚❚", method="animate", args=[[None], dict(mode="immediate", frame=dict(duration=0, redraw=False))])])],
+                                          buttons=[dict(label=T["lecture"], method="animate", args=[None, dict(frame=dict(duration=700, redraw=True), transition=dict(duration=0), fromcurrent=True)]),
+                                                   dict(label=T["pause"], method="animate", args=[[None], dict(mode="immediate", frame=dict(duration=0, redraw=False))])])],
                         sliders=[dict(active=0, x=0.16, len=0.84, y=-0.02, yanchor="top", pad=dict(t=10), bgcolor=SABLE, activebgcolor=NAVY, bordercolor=LIGNE,
                                       currentvalue=dict(visible=False), font=dict(color=GRIS, size=10),
-                                      steps=[dict(label=pd.Timestamp(s).strftime("%d/%m"), method="animate",
+                                      steps=[dict(label=pd.Timestamp(s).strftime(FORMAT_DATE_COURT), method="animate",
                                                   args=[[str(i)], dict(mode="immediate", frame=dict(duration=0, redraw=True), transition=dict(duration=0))])
                                              for i, s in enumerate(semaines)])])
     mise_en_forme(geo(rejeu), 620, legende=False).update_layout(margin=dict(l=8, r=8, t=50, b=70))
     st.plotly_chart(rejeu, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
-    st.caption(f"{len(v)} verdicts calculés par ClickHouse en {ms:.0f} ms (`vague.verdicts`).")
+    st.caption(f"{len(v)} verdicts · `vague.verdicts` {ms:.0f} ms")
 
     if len(BS):
-        section("Saison après saison")
+        section(T["saison_titre"])
         f = go.Figure()
-        for col, nom, c in [("conf", "confirmées", NAVY), ("faux", "fausses alertes", OCRE), ("rate", "ratées", BRIQUE)]:
-            f.add_bar(x=BS.saison, y=BS[f"sys_{col}"], name=f"OGUR · {nom}", marker_color=c, offsetgroup=col)
-            f.add_bar(x=BS.saison, y=BS[f"nai_{col}"], name=f"Naïf · {nom}", marker_color=c, opacity=0.3, offsetgroup=col + "n")
+        for col, c in [("conf", NAVY), ("faux", OCRE), ("rate", BRIQUE)]:
+            nom = T["series_saison"][col]
+            f.add_bar(x=BS.saison, y=BS[f"sys_{col}"], name=T["serie_ogur"].format(n=nom), marker_color=c, offsetgroup=col, hovertemplate=T["survol_barre"])
+            f.add_bar(x=BS.saison, y=BS[f"nai_{col}"], name=T["serie_naif"].format(n=nom), marker_color=c, opacity=0.3, offsetgroup=col + "n", hovertemplate=T["survol_barre"])
         f.update_layout(barmode="group", bargap=0.25)
         st.plotly_chart(mise_en_forme(f, 330), width="stretch", config={"displayModeBar": False})
 
@@ -512,53 +519,46 @@ with o4:
     J = json.load(open(fj, encoding="utf-8")) if os.path.exists(fj) else []
     dispo = sorted({j["semaine"] for j in J})
     if dispo:
-        section("L'agent face à la réalité")
-        sem = st.segmented_control("Semaine", dispo, default=dispo[0], format_func=lambda x: pd.Timestamp(x).strftime("%d/%m/%Y"), label_visibility="collapsed")
+        section(T["agent_realite"])
+        sem = st.segmented_control(T["semaine"], dispo, default=dispo[0], format_func=lambda x: pd.Timestamp(x).strftime(FORMAT_DATE), label_visibility="collapsed")
         plans = [j for j in J if j.get("semaine") == sem and "zone" in j]
         synth = [j for j in J if j.get("semaine") == sem and "synthese" in j]
         if plans:
             html('<div class="carte">' + "".join(f"""<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid {LIGNE}">
-                <span><b>{p['zone']}</b> <span class="note">· {p['niveau']}</span></span>{pastille_verdict(p['verdict'])}</div>""" for p in plans) + "</div>")
+                <span><b>{p['zone']}</b> <span class="note">· {T['reponse'].get(p['niveau'], p['niveau'])}</span></span>{pastille_verdict(p['verdict'])}</div>""" for p in plans) + "</div>")
             ok = sum(p["verdict"] == "confirmee" for p in plans); jug = sum(p["verdict"] in ("confirmee", "fausse_alerte") for p in plans)
-            html(f'<div class="note" style="margin-top:0.5rem">{ok} confirmé(s) sur {jug} jugé(s) · verdicts envoyés à Langfuse</div>')
+            html(f'<div class="note" style="margin-top:0.5rem">{T["rejeu_bilan"].format(ok=ok, jug=jug)}</div>')
             if synth:
-                with st.popover("Lire la synthèse de l'agent"):
+                with st.popover(T["synthese_agent"]):
                     st.markdown(synth[0]["synthese"])
 
 with o5:
-    html(f"""<div class="grille g4">
-      <div class="carte"><div class="surtitre">Données</div><div class="libelle">ClickHouse</div><div class="detail">Ingestion automatique, logique de décision 100 % SQL</div></div>
-      <div class="carte"><div class="surtitre">Prévision</div><div class="libelle">Timestral-209M</div><div class="detail">21 quantiles, SOS Médecins et vacances</div></div>
-      <div class="carte"><div class="surtitre">Décision</div><div class="libelle">Mistral Large 4</div><div class="detail">Agents, validation humaine obligatoire</div></div>
-      <div class="carte"><div class="surtitre">Contrôle</div><div class="libelle">Langfuse</div><div class="detail">Traces, validations et verdicts en scores</div></div>
-    </div>""")
+    html('<div class="grille g4">' + "".join(f'<div class="carte"><div class="surtitre">{a}</div><div class="libelle">{b}</div><div class="detail">{c}</div></div>'
+                                             for a, b, c in T["methode"]) + "</div>")
     try:
         fb = fiabilite()
         p1, p2 = st.columns(2)
         with p1:
-            section("Erreur en moins vs naïf")
+            section(T["gain_titre"])
             f = go.Figure()
             for h, c in zip(sorted(fb.horizon.unique()), [CIEL, BLEU, NAVY, GRIS]):
                 s = fb[fb.horizon == h]
-                f.add_bar(x=s.saison, y=s.gain_vs_naif_pct, name=f"{h} sem.", marker_color=c)
-            f.update_layout(barmode="group", yaxis_ticksuffix=" %")
+                f.add_bar(x=s.saison, y=s.gain_vs_naif_pct, name=T["horizon"].format(h=h), marker_color=c, hovertemplate=T["survol_pct"])
+            f.update_layout(barmode="group", yaxis_ticksuffix="%")
             st.plotly_chart(mise_en_forme(f, 300), width="stretch", config={"displayModeBar": False})
         with p2:
-            section("Semaines sous la borne haute")
+            section(T["couverture_titre"])
             f = go.Figure()
             for h, c in zip(sorted(fb.horizon.unique()), [CIEL, BLEU, NAVY, GRIS]):
                 s = fb[fb.horizon == h]
-                f.add_scatter(x=s.saison, y=s.sous_q90_corrige_pct, name=f"{h} sem.", line=dict(color=c, width=2), mode="lines+markers")
+                f.add_scatter(x=s.saison, y=s.sous_q90_corrige_pct, name=T["horizon"].format(h=h), line=dict(color=c, width=2), mode="lines+markers", hovertemplate=T["survol_pct"])
             f.add_hline(y=90, line_dash="dash", line_color=GRIS)
-            f.update_layout(yaxis_ticksuffix=" %")
+            f.update_layout(yaxis_ticksuffix="%")
             st.plotly_chart(mise_en_forme(f, 300), width="stretch", config={"displayModeBar": False})
     except Exception as e:
-        st.caption(f"Fiabilité indisponible : {e}")
-    with st.expander("Limites connues"):
-        st.markdown("- Données consolidées après coup : le backtest ne rejoue pas exactement ce qui était publié chaque lundi.\n"
-                    "- Pas de données par hôpital : la répartition dans un département n'est pas prévue.\n"
-                    "- 2023-24 calibrée sur une seule saison : plus prudente.\n"
-                    "- Une version q90 (44 % de fausses alertes) a été abandonnée.")
+        st.caption(T["fiabilite_indispo"].format(e=e))
+    with st.expander(T["limites"]):
+        st.markdown(T["limites_txt"])
 
 if st.session_state.get("fiche_a_ouvrir"):
     fiche(st.session_state.pop("fiche_a_ouvrir").split(" · ")[0])

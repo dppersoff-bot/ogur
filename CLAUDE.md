@@ -75,4 +75,4 @@ streamlit run pipeline/app.py
 ## Conventions d'équipe
 - Une branche par personne et par sujet ; pas de push direct sur `main`.
 - Jamais de clé ni de mot de passe dans le code ou dans le dépôt (`.env` est ignoré).
-- Code et textes en français, réponses courtes, pas d'emojis.
+- Code en français ; textes visibles (site, README) en anglais. Réponses courtes, pas d'emojis.

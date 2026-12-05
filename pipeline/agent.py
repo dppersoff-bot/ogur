@@ -71,7 +71,8 @@ Regles :
 - Pour une question precise que les autres outils ne couvrent pas (comparaison entre departements, historique d'un verdict,
   hiver precedent), ecris une requete avec requete_sql et cite le chiffre obtenu.
 - Appelle proposer_plan pour chaque departement en alerte (5 maximum, les plus tendus d'abord).
-- Rien n'est envoye : un humain valide chaque plan. Termine par une synthese de 5 lignes."""
+- Rien n'est envoye : un humain valide chaque plan. Termine par une synthese de 5 lignes.
+- Write the plan, the justification and the message to hospital directors in English, and write the final summary in English too."""
 
 
 @observe(name="outil")

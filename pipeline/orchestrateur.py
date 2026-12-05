@@ -175,7 +175,8 @@ def agent_redacteur(zone, niveau_reponse, avis_critique=""):
     msgs = [{"role": "system", "content": "Tu es l'agent redacteur d'une ARS. Redige un plan d'action concret pour le departement. "
              "La fourchette t'est donnee : recopie-la mot pour mot dans le message aux directeurs, n'ecris aucun autre pourcentage de jauge. "
              "Reprends les actions types du niveau choisi. Si des refus ou comptes rendus terrain passes sont fournis pour ce departement, adapte le plan a leur contenu "
-             "et explique-le dans la justification. Reponds en JSON {\"actions\": [..], \"justification\": \"..\", \"message_directeurs\": \"..\"}."},
+             "et explique-le dans la justification. Reponds en JSON {\"actions\": [..], \"justification\": \"..\", \"message_directeurs\": \"..\"}. "
+             "Write the plan, the justification and the message to hospital directors in English."},
             {"role": "user", "content": json.dumps({"zone": zone, "niveau_reponse": niveau_reponse, "fourchette": fourchette,
                                                    "actions_types": PLAN_GRADUE[niveau_reponse], "faits": f, "avis_critique": avis_critique,
                                                    "refus_passes": refus}, ensure_ascii=False)}]
@@ -249,7 +250,8 @@ Deroule :
    des zones dont l'avis n'est pas 'rejeter'.
    Avis 'prudence' -> niveau 'vigilance' au plus. Sinon choisis le niveau selon la jauge haute : {json.dumps({k: v['declencheur'] for k, v in PLAN_GRADUE.items()}, ensure_ascii=False)}.
 5. Rien n'est envoye : chaque plan attend la validation d'un humain. Termine par une synthese de 6 lignes : qui a fait quoi, les decisions
-   avec leur fourchette (mediane et borne haute), les departements bloques par le critique et pourquoi, et la question posee a l'humain."""
+   avec leur fourchette (mediane et borne haute), les departements bloques par le critique et pourquoi, et la question posee a l'humain.
+Write the plan, the justification and the message to hospital directors in English, and write the final summary in English too."""
 
 
 def outil_chef(nom, a):
