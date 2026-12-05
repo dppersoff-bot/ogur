@@ -20,6 +20,7 @@ T = {
     "cles_action": {"echeance": "Deadline", "modalites": "How", "details": "Details", "responsable": "Owner", "cible": "Target"},
 
     # ---------- view selector ----------
+    "barre_titre": "<b>Flu hospital strain</b> · 3-week forecast by department, updated weekly",
     "vue_libelle": "Viewing as",
     "vue_aide": "ARS = Agence régionale de santé, the Regional Health Agency that runs hospitals in each French region. "
                 "The National unit sees every department; an ARS sees and approves only its own.",
@@ -90,13 +91,18 @@ T = {
     "export_nom": "ogur_departments_{d}.csv",
     "liste_note": "{n} / {t} departments · click a row to open the card",
     "liste_vide": "No department matches these filters.",
+    "decisions_indispo": "The decision log could not be read from ClickHouse. Plans will reappear once the connection is back.",
 
     # ---------- action plans tab ----------
     "etapes": [("Forecast", "Timestral-209M"), ("Re-read", "track record and past rejections"), ("Query", "read-only SQL"),
                ("Critique", "can block a plan"), ("Draft", "pending human approval")],
     "vue_ars_note": "{r} view: only the plans for your {n} departments are shown and approved here.",
     "lancer": "Analyze the week and propose plans",
+    "vercel_agents": "Running the agents is disabled on this hosted demo: a run takes 1 to 3 minutes, longer than the host allows. Plans already drafted are below, and the agents run from the team's machine.",
     "run_cours": "Agents at work (about 1 to 3 minutes)",
+    "run_etape": "Step {i} of 5: {e}…",
+    "etape_encours": "In progress…",
+    "etape_faite": "Done",
     "run_fini": "Done: {n} plan(s) drafted in {s:.0f} s",
     "run_erreur": "The agents stopped with an error: {e}",
     "plans_proposes": "Plans proposed",
@@ -105,7 +111,7 @@ T = {
     "raisonnement": "Full reasoning: plan, feedback re-read, forecast, SQL",
     "col_fourchette": "Range",
     "col_chiffres": "Verified figures",
-    "trace_langfuse": "Langfuse trace",
+    "trace_langfuse": "Open the Langfuse trace",
     "a_valider": "To approve ({n})",
     "a_valider_vide": "No plan is waiting for approval. Run the agents above to draft this week's plans.",
     "pourquoi": "Why this plan?",
@@ -125,7 +131,7 @@ T = {
     "cr_vague": "Did the wave arrive?",
     "cr_vague_o": ["Yes", "Not yet", "No"],
     "cr_texte": "Report",
-    "cr_texte_p": "E.g. 12 beds opened at Melun hospital, ER saturated from Tuesday, extra staff arrived too late...",
+    "cr_texte_p": "E.g. 12 beds opened at Melun hospital, ER saturated from Tuesday, extra staff arrived too late…",
     "cr_envoyer": "Send to the agent",
     "cr_valider_avant": "Approve a plan first.",
     "cr_ecrire": "Write the report first.",
@@ -159,7 +165,8 @@ T = {
     "semaine": "Week",
     "rejeu_bilan": "{ok} confirmed out of {jug} judged · verdicts sent to Langfuse",
     "synthese_agent": "Read the agent's summary",
-    "rejeu_agent_vide": "No agent replay recorded yet (pipeline/rejeu_agent.json).",
+    "rejeu_agent_vide": "No agent replay recorded yet. Run pipeline/rejeu_agent.py to judge the agent on past weeks.",
+    "synthese_fr": "Recorded before the switch to English, shown as written.",
 
     # ---------- method tab ----------
     "methode": [("Data", "ClickHouse", "Automatic ingestion, decision logic 100% in SQL"),
