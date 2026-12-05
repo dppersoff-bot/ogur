@@ -98,7 +98,7 @@ T = {
                ("Critique", "can block a plan"), ("Draft", "pending human approval")],
     "vue_ars_note": "{r} view: only the plans for your {n} departments are shown and approved here.",
     "lancer": "Analyze the week and propose plans",
-    "vercel_agents": "Running the agents is disabled on this hosted demo: a run takes 1 to 3 minutes, longer than the host allows. Plans already drafted are below, and the agents run from the team's machine.",
+    "vercel_agents": "Running the agents is turned off on this public demo: each run takes 1 to 3 minutes and spends Mistral credits. Plans already drafted are shown below, and the team runs the agents live during the pitch.",
     "run_cours": "Agents at work (about 1 to 3 minutes)",
     "run_etape": "Step {i} of 5: {e}…",
     "etape_encours": "In progress…",

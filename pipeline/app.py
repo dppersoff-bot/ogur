@@ -230,7 +230,8 @@ NOM_VUE = T["vue_nationale"] if NATIONAL else T["vue_ars"].format(r=REGION)
 TAB_R = TAB[TAB.zone.isin(ZONES)]
 VALIDEUR = "Cellule nationale" if NATIONAL else f"ARS {REGION}"
 NB = TAB_R.niveau.value_counts()
-SUR_VERCEL = os.getenv("OGUR_DEPLOIEMENT", "").lower() == "vercel"   # pas d'orchestrateur sur Vercel (duree max des fonctions)
+# demo publique (OGUR_DEPLOIEMENT = vercel ou cloud) : pas de lancement des agents (cout Mistral, run de 1 a 3 min)
+SUR_VERCEL = os.getenv("OGUR_DEPLOIEMENT", "").lower() in ("vercel", "cloud")
 BAISSE_RATEES = 100 * (1 - DERNIERE.sys_rate / DERNIERE.nai_rate) if DERNIERE is not None and DERNIERE.nai_rate else 0
 RATIO_FAUSSES = N1["pct_fausses"] / AL["pct_fausses"] if AL["pct_fausses"] else 0
 

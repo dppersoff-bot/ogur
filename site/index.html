@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OGUR · See the flu wave three weeks ahead</title>
+<meta name="description" content="OGUR forecasts epidemic-driven hospital strain in every French department, three weeks ahead, and has accountable AI agents draft the action plans.">
+<meta name="theme-color" content="#14213D">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #14213D; --bleu: #1F3A68; --creme: #FBF8F1; --carte: #FFFDF8; --ligne: #E7DFCF; --ciel: #A9BCD6;
+  --gris-texte: #6B655A; --brique: #B4442E;
+  --serif: 'Source Serif 4', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--creme); }
+body { font-family: var(--sans); color: var(--navy); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+.hero { position: relative; overflow: hidden; background: var(--navy); color: var(--creme); border-radius: 24px; padding: 48px 48px 40px; }
+.vagues { position: absolute; left: 0; bottom: 0; height: 140px; opacity: .2; pointer-events: none; }
+.vagues path { animation: glisse 14s linear infinite; }
+.vagues path:nth-child(2) { animation-duration: 20s; opacity: .6; }
+@keyframes glisse { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marque { position: relative; display: flex; align-items: center; gap: 14px; }
+.logo { width: 52px; height: 52px; border-radius: 14px; background: var(--creme); display: grid; place-items: center; flex: none; }
+.nom { font-family: var(--serif); font-size: 3rem; font-weight: 700; letter-spacing: .06em; line-height: 1; }
+h1 { position: relative; font-family: var(--serif); font-weight: 600; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.2;
+     margin-top: 28px; max-width: 24ch; text-wrap: balance; color: #F2ECDF; }
+.intro { position: relative; max-width: 60ch; margin-top: 16px; font-size: 1.05rem; color: #D9D3C5; text-wrap: pretty; }
+.actions { position: relative; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.bouton { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+          text-decoration: none; transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.bouton:active { transform: scale(0.98); }
+.bouton:focus-visible { outline: 2px solid var(--ciel); outline-offset: 3px; }
+.principal { background: var(--creme); color: var(--navy); }
+.secondaire { border: 1px solid rgba(251,248,241,.3); color: var(--creme); }
+.note-app { position: relative; margin-top: 14px; font-size: .82rem; color: var(--ciel); }
+.chiffres { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.chiffre { background: rgba(251,248,241,.07); border: 1px solid rgba(251,248,241,.14); border-radius: 16px; padding: 16px; }
+.chiffre b { display: block; font-family: var(--serif); font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.chiffre span { display: block; font-weight: 600; font-size: .9rem; margin-top: 2px; }
+.chiffre small { display: block; font-size: .78rem; color: var(--ciel); margin-top: 6px; font-variant-numeric: tabular-nums; }
+h2 { font-family: var(--serif); font-weight: 600; font-size: 1.6rem; margin: 56px 0 8px; text-wrap: balance; }
+.sous { color: var(--gris-texte); max-width: 64ch; }
+.etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; list-style: none; counter-reset: e; }
+.etapes li { background: var(--carte); border: 1px solid var(--ligne); border-radius: 16px; padding: 18px 20px; counter-increment: e; }
+.etapes li::before { content: counter(e); display: block; font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--ciel); }
+.etapes b { display: block; margin-top: 4px; }
+.etapes p { font-size: .88rem; color: var(--gris-texte); margin-top: 4px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--ligne); font-size: .85rem; color: var(--gris-texte);
+         display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .principal:hover { background: #EFE8DA; }
+  .secondaire:hover { background: rgba(251,248,241,.08); }
+}
+@media (max-width: 860px) {
+  .hero { padding: 32px 24px; }
+  .chiffres, .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) { .chiffres, .etapes { grid-template-columns: 1fr; } .nom { font-size: 2.4rem; } }
+@media (prefers-reduced-motion: reduce) { .vagues path { animation: none; } .bouton { transition: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="hero">
+    <svg class="vagues" aria-hidden="true" viewBox="0 0 2400 140" preserveAspectRatio="none" width="200%">
+      <path d="M0 70 Q150 10 300 70 T600 70 T900 70 T1200 70 T1500 70 T1800 70 T2100 70 T2400 70 V140 H0 Z" fill="#A9BCD6"/>
+      <path d="M0 95 Q150 45 300 95 T600 95 T900 95 T1200 95 T1500 95 T1800 95 T2100 95 T2400 95 V140 H0 Z" fill="#FBF8F1"/>
+    </svg>
+    <div class="marque">
+      <div class="logo"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><path d="M2 19 Q8 7 15 15 T28 11" stroke="#14213D" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="28" cy="11" r="2.4" fill="#B4442E"/></svg></div>
+      <div class="nom" translate="no">OGUR</div>
+    </div>
+    <h1>See the wave three weeks before it reaches the emergency room.</h1>
+    <p class="intro">OGUR forecasts epidemic-driven hospital strain in every French department, raises graded alerts, and has AI agents draft
+      the action plans. Every decision is judged by reality three weeks later, and the agents read their own track record before deciding again.</p>
+    <div class="actions">
+      <a class="bouton principal" id="ouvrir" href="https://ogur.streamlit.app">Open the live app</a>
+      <a class="bouton secondaire" href="#comment">How it works</a>
+    </div>
+    <p class="note-app">The live app opens on Streamlit Community Cloud. If it has been idle, it can take about 30 seconds to wake up.</p>
+    <div class="chiffres">
+      <div class="chiffre"><b>14 days</b><span>ahead of the wave</span><small>median lead time, 2023-2026</small></div>
+      <div class="chiffre"><b>6×</b><span>fewer false alarms</span><small>5% vs 30% for the naive baseline</small></div>
+      <div class="chiffre"><b>−56%</b><span>fewer missed waves</span><small>74 vs 169 in 2025-26</small></div>
+      <div class="chiffre"><b>−28%</b><span>lower forecast error</span><small>at 2 weeks, vs naive baseline</small></div>
+    </div>
+  </section>
+
+  <h2 id="comment">How it works</h2>
+  <p class="sous">Open data from Santé publique France, decided in SQL, forecast by Timestral, drafted by Mistral agents, and approved by a human every time.</p>
+  <ol class="etapes">
+    <li><b>ClickHouse</b><p>Ingests the weekly open data automatically. All the decision logic lives in SQL views.</p></li>
+    <li><b>Timestral-209M</b><p>Forecasts flu hospitalizations 1, 2 and 3 weeks ahead, with a corrected upper bound.</p></li>
+    <li><b>Mistral Large 4</b><p>Orchestrates four agents that query, critique and draft plans. Nothing is sent without approval.</p></li>
+    <li><b>Langfuse</b><p>Traces every run, its cost, and the verdict reality delivers three weeks later.</p></li>
+  </ol>
+
+  <footer>
+    <span><span translate="no">Ahead of Time</span> hackathon · Mistral × ClickHouse · Paris, December 5, 2026</span>
+    <a href="https://ogur.streamlit.app">ogur.streamlit.app</a>
+  </footer>
+</main>
+</body>
+</html>

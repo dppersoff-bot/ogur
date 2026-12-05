@@ -1,0 +1,13 @@
+# Dependances legeres pour heberger l'app Streamlit (Streamlit Community Cloud lit d'abord ce fichier, a cote de app.py).
+# Sans torch, timestral, scipy, yfinance ni matplotlib : l'app n'en a pas besoin pour afficher.
+# Le developpement complet (prevision Timestral, figures, backtests) reste sur ../requirements.txt.
+clickhouse-connect==1.14.0
+langfuse==5.3.0
+mistralai==3.11.0
+numpy==2.5.5
+pandas==3.1.2
+plotly==7.2.0
+pyarrow==26.0.1
+python-dotenv==1.2.4
+requests==2.34.2
+streamlit==1.68.0
