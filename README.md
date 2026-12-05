@@ -6,7 +6,7 @@ Version française : [README.fr.md](README.fr.md)
   <img src="logo.png" width="200" alt="OGUR" />
 </p>
 
-<h1 align="center">OGUR</h1>
+
 <p align="center"><strong>Anticipating epidemic-driven hospital strain, department by department.</strong></p>
 <p align="center"><em>Ahead of Time</em> hackathon — Mistral × ClickHouse · Paris, December 5, 2026</p>
 
