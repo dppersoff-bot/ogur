@@ -1,0 +1,700 @@
+{
+ "dep": {
+  "gain_vs_naif_pct": {
+   "taux_hospit_grippe_sau|h1": 21.6,
+   "taux_hospit_grippe_sau|h2": 28.0,
+   "taux_hospit_grippe_sau|h3": 31.3,
+   "taux_passages_grippe_sau|h1": 22.4,
+   "taux_passages_grippe_sau|h2": 27.0,
+   "taux_passages_grippe_sau|h3": 28.1
+  },
+  "gain_h2_par_saison_pct": {
+   "taux_hospit_grippe_sau|2022-2023": 17.7,
+   "taux_hospit_grippe_sau|2023-2024": 25.0,
+   "taux_hospit_grippe_sau|2024-2025": 25.7,
+   "taux_hospit_grippe_sau|2025-2026": 40.8,
+   "taux_passages_grippe_sau|2022-2023": 12.4,
+   "taux_passages_grippe_sau|2023-2024": 26.7,
+   "taux_passages_grippe_sau|2024-2025": 27.3,
+   "taux_passages_grippe_sau|2025-2026": 41.8
+  },
+  "reel_sous_borne_haute_brute_pct|toutes_semaines": 86.8,
+  "reel_sous_borne_haute_corrigee_pct|toutes_semaines": 93.3,
+  "reel_sous_borne_haute_brute_pct|phases_de_montee": 67.6,
+  "reel_sous_borne_haute_corrigee_pct|phases_de_montee": 83.1,
+  "actuel": {
+   "date_donnees": "2026-11-23",
+   "zones": 94,
+   "zones_en_alerte": 55,
+   "top": [
+    {
+     "zone": "Seine-et-Marne",
+     "jauge_centrale_pct": 68.0,
+     "jauge_haute_pct": 119.0
+    },
+    {
+     "zone": "Meuse",
+     "jauge_centrale_pct": 21.0,
+     "jauge_haute_pct": 106.0
+    },
+    {
+     "zone": "Oise",
+     "jauge_centrale_pct": 48.0,
+     "jauge_haute_pct": 106.0
+    },
+    {
+     "zone": "Val-d'Oise",
+     "jauge_centrale_pct": 53.0,
+     "jauge_haute_pct": 104.0
+    },
+    {
+     "zone": "Eure",
+     "jauge_centrale_pct": 43.0,
+     "jauge_haute_pct": 103.0
+    },
+    {
+     "zone": "Pas-de-Calais",
+     "jauge_centrale_pct": 52.0,
+     "jauge_haute_pct": 101.0
+    },
+    {
+     "zone": "Seine-Saint-Denis",
+     "jauge_centrale_pct": 50.0,
+     "jauge_haute_pct": 96.0
+    },
+    {
+     "zone": "Vosges",
+     "jauge_centrale_pct": 43.0,
+     "jauge_haute_pct": 94.0
+    },
+    {
+     "zone": "Val-de-Marne",
+     "jauge_centrale_pct": 54.0,
+     "jauge_haute_pct": 92.0
+    },
+    {
+     "zone": "Yonne",
+     "jauge_centrale_pct": 45.0,
+     "jauge_haute_pct": 92.0
+    }
+   ]
+  },
+  "n_previsions_backtest": 47376,
+  "alerte_graduee": {
+   "global_2023_2026": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 529,
+     "avance_med": 14.0,
+     "avance_moy": 16.4,
+     "pct14": 72,
+     "alertes": 1421,
+     "fausses": 286,
+     "pct_fausses": 20.1
+    },
+    "naif_tendance_k1.5": {
+     "cas": 529,
+     "avance_med": 14.0,
+     "avance_moy": 19.8,
+     "pct14": 72,
+     "alertes": 1230,
+     "fausses": 447,
+     "pct_fausses": 36.3
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 529,
+     "avance_med": 7.0,
+     "avance_moy": 8.1,
+     "pct14": 36,
+     "alertes": 622,
+     "fausses": 31,
+     "pct_fausses": 5.0
+    },
+    "naif_tendance_k1": {
+     "cas": 529,
+     "avance_med": 7.0,
+     "avance_moy": 12.6,
+     "pct14": 45,
+     "alertes": 800,
+     "fausses": 236,
+     "pct_fausses": 29.5
+    }
+   },
+   "2023-2024": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 161,
+     "avance_med": 14.0,
+     "avance_moy": 17.2,
+     "pct14": 53,
+     "alertes": 434,
+     "fausses": 142,
+     "pct_fausses": 32.7
+    },
+    "naif_tendance_k1.5": {
+     "cas": 161,
+     "avance_med": 28.0,
+     "avance_moy": 27.3,
+     "pct14": 80,
+     "alertes": 449,
+     "fausses": 228,
+     "pct_fausses": 50.8
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 161,
+     "avance_med": 0.0,
+     "avance_moy": 4.2,
+     "pct14": 14,
+     "alertes": 90,
+     "fausses": 12,
+     "pct_fausses": 13.3
+    },
+    "naif_tendance_k1": {
+     "cas": 161,
+     "avance_med": 14.0,
+     "avance_moy": 17.7,
+     "pct14": 58,
+     "alertes": 287,
+     "fausses": 119,
+     "pct_fausses": 41.5
+    }
+   },
+   "2024-2025": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 188,
+     "avance_med": 14.0,
+     "avance_moy": 13.6,
+     "pct14": 72,
+     "alertes": 393,
+     "fausses": 15,
+     "pct_fausses": 3.8
+    },
+    "naif_tendance_k1.5": {
+     "cas": 188,
+     "avance_med": 14.0,
+     "avance_moy": 16.4,
+     "pct14": 65,
+     "alertes": 360,
+     "fausses": 89,
+     "pct_fausses": 24.7
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 188,
+     "avance_med": 7.0,
+     "avance_moy": 6.9,
+     "pct14": 30,
+     "alertes": 183,
+     "fausses": 0,
+     "pct_fausses": 0.0
+    },
+    "naif_tendance_k1": {
+     "cas": 188,
+     "avance_med": 7.0,
+     "avance_moy": 9.7,
+     "pct14": 36,
+     "alertes": 238,
+     "fausses": 46,
+     "pct_fausses": 19.3
+    }
+   },
+   "2025-2026": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 180,
+     "avance_med": 21.0,
+     "avance_moy": 18.5,
+     "pct14": 89,
+     "alertes": 594,
+     "fausses": 129,
+     "pct_fausses": 21.7
+    },
+    "naif_tendance_k1.5": {
+     "cas": 180,
+     "avance_med": 14.0,
+     "avance_moy": 16.6,
+     "pct14": 72,
+     "alertes": 421,
+     "fausses": 130,
+     "pct_fausses": 30.9
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 180,
+     "avance_med": 14.0,
+     "avance_moy": 12.9,
+     "pct14": 64,
+     "alertes": 349,
+     "fausses": 19,
+     "pct_fausses": 5.4
+    },
+    "naif_tendance_k1": {
+     "cas": 180,
+     "avance_med": 7.0,
+     "avance_moy": 11.0,
+     "pct14": 44,
+     "alertes": 275,
+     "fausses": 71,
+     "pct_fausses": 25.8
+    }
+   },
+   "actuel_h3": {
+    "aucune": 49,
+    "pre_alerte": 26,
+    "alerte": 19
+   },
+   "actuel_liste": [
+    {
+     "zone": "Val-de-Marne",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Vosges",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Vaucluse",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Haut-Rhin",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Somme",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Seine-et-Marne",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Hauts-de-Seine",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Val-d'Oise",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Isère",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Nord",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Oise",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Pas-de-Calais",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Gers",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Vendée",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Loiret",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Savoie",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Essonne",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Charente-Maritime",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Seine-Saint-Denis",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Yonne",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Meuse",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Loire-Atlantique",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Moselle",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Rhône",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Orne",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Meurthe-et-Moselle",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Paris",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Doubs",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Calvados",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Seine-Maritime",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Deux-Sèvres",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Bas-Rhin",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Maine-et-Loire",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Drôme",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Yvelines",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Haute-Marne",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Côte-d'Or",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Sarthe",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Loire",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Eure",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Aisne",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Gard",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Eure-et-Loir",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Haute-Garonne",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Aude",
+     "niveau_alerte": "pre_alerte"
+    }
+   ]
+  }
+ },
+ "reg": {
+  "gain_vs_naif_pct": {
+   "taux_hospit_grippe_sau|h1": 36.9,
+   "taux_hospit_grippe_sau|h2": 35.6,
+   "taux_hospit_grippe_sau|h3": 35.0,
+   "taux_passages_grippe_sau|h1": 34.5,
+   "taux_passages_grippe_sau|h2": 31.1,
+   "taux_passages_grippe_sau|h3": 28.2
+  },
+  "gain_h2_par_saison_pct": {
+   "taux_hospit_grippe_sau|2022-2023": 18.1,
+   "taux_hospit_grippe_sau|2023-2024": 36.9,
+   "taux_hospit_grippe_sau|2024-2025": 28.8,
+   "taux_hospit_grippe_sau|2025-2026": 57.6,
+   "taux_passages_grippe_sau|2022-2023": 11.4,
+   "taux_passages_grippe_sau|2023-2024": 32.5,
+   "taux_passages_grippe_sau|2024-2025": 29.8,
+   "taux_passages_grippe_sau|2025-2026": 53.1
+  },
+  "reel_sous_borne_haute_brute_pct|toutes_semaines": 85.5,
+  "reel_sous_borne_haute_corrigee_pct|toutes_semaines": 94.3,
+  "reel_sous_borne_haute_brute_pct|phases_de_montee": 66.6,
+  "reel_sous_borne_haute_corrigee_pct|phases_de_montee": 85.9,
+  "actuel": {
+   "date_donnees": "2026-11-23",
+   "zones": 12,
+   "zones_en_alerte": 8,
+   "top": [
+    {
+     "zone": "Île-de-France",
+     "jauge_centrale_pct": 49.0,
+     "jauge_haute_pct": 80.0
+    },
+    {
+     "zone": "Hauts-de-France",
+     "jauge_centrale_pct": 38.0,
+     "jauge_haute_pct": 75.0
+    },
+    {
+     "zone": "Centre-Val de Loire",
+     "jauge_centrale_pct": 24.0,
+     "jauge_haute_pct": 61.0
+    },
+    {
+     "zone": "Pays de la Loire",
+     "jauge_centrale_pct": 22.0,
+     "jauge_haute_pct": 56.0
+    },
+    {
+     "zone": "Normandie",
+     "jauge_centrale_pct": 26.0,
+     "jauge_haute_pct": 56.0
+    },
+    {
+     "zone": "Bourgogne et Franche-Comté",
+     "jauge_centrale_pct": 24.0,
+     "jauge_haute_pct": 55.0
+    },
+    {
+     "zone": "Grand Est",
+     "jauge_centrale_pct": 29.0,
+     "jauge_haute_pct": 54.0
+    },
+    {
+     "zone": "Occitanie",
+     "jauge_centrale_pct": 19.0,
+     "jauge_haute_pct": 53.0
+    },
+    {
+     "zone": "Provence-Alpes-Côte d'Azur",
+     "jauge_centrale_pct": 17.0,
+     "jauge_haute_pct": 41.0
+    },
+    {
+     "zone": "Auvergne et Rhône-Alpes",
+     "jauge_centrale_pct": 18.0,
+     "jauge_haute_pct": 40.0
+    }
+   ]
+  },
+  "n_previsions_backtest": 6048,
+  "alerte_graduee": {
+   "global_2023_2026": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 67,
+     "avance_med": 21.0,
+     "avance_moy": 18.5,
+     "pct14": 87,
+     "alertes": 178,
+     "fausses": 30,
+     "pct_fausses": 16.9
+    },
+    "naif_tendance_k1.5": {
+     "cas": 67,
+     "avance_med": 14.0,
+     "avance_moy": 14.9,
+     "pct14": 66,
+     "alertes": 124,
+     "fausses": 26,
+     "pct_fausses": 21.0
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 67,
+     "avance_med": 14.0,
+     "avance_moy": 11.3,
+     "pct14": 58,
+     "alertes": 111,
+     "fausses": 2,
+     "pct_fausses": 1.8
+    },
+    "naif_tendance_k1": {
+     "cas": 67,
+     "avance_med": 7.0,
+     "avance_moy": 9.9,
+     "pct14": 36,
+     "alertes": 84,
+     "fausses": 14,
+     "pct_fausses": 16.7
+    }
+   },
+   "2023-2024": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 19,
+     "avance_med": 21.0,
+     "avance_moy": 20.6,
+     "pct14": 63,
+     "alertes": 53,
+     "fausses": 24,
+     "pct_fausses": 45.3
+    },
+    "naif_tendance_k1.5": {
+     "cas": 19,
+     "avance_med": 14.0,
+     "avance_moy": 19.5,
+     "pct14": 58,
+     "alertes": 44,
+     "fausses": 23,
+     "pct_fausses": 52.3
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 19,
+     "avance_med": 7.0,
+     "avance_moy": 5.2,
+     "pct14": 5,
+     "alertes": 17,
+     "fausses": 2,
+     "pct_fausses": 11.8
+    },
+    "naif_tendance_k1": {
+     "cas": 19,
+     "avance_med": 7.0,
+     "avance_moy": 14.0,
+     "pct14": 42,
+     "alertes": 31,
+     "fausses": 13,
+     "pct_fausses": 41.9
+    }
+   },
+   "2024-2025": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 24,
+     "avance_med": 14.0,
+     "avance_moy": 15.5,
+     "pct14": 92,
+     "alertes": 53,
+     "fausses": 0,
+     "pct_fausses": 0.0
+    },
+    "naif_tendance_k1.5": {
+     "cas": 24,
+     "avance_med": 10.5,
+     "avance_moy": 11.7,
+     "pct14": 50,
+     "alertes": 33,
+     "fausses": 1,
+     "pct_fausses": 3.0
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 24,
+     "avance_med": 14.0,
+     "avance_moy": 10.8,
+     "pct14": 62,
+     "alertes": 36,
+     "fausses": 0,
+     "pct_fausses": 0.0
+    },
+    "naif_tendance_k1": {
+     "cas": 24,
+     "avance_med": 7.0,
+     "avance_moy": 6.7,
+     "pct14": 21,
+     "alertes": 22,
+     "fausses": 0,
+     "pct_fausses": 0.0
+    }
+   },
+   "2025-2026": {
+    "pre_alerte_modele_q80_h3": {
+     "cas": 24,
+     "avance_med": 21.0,
+     "avance_moy": 19.8,
+     "pct14": 100,
+     "alertes": 72,
+     "fausses": 6,
+     "pct_fausses": 8.3
+    },
+    "naif_tendance_k1.5": {
+     "cas": 24,
+     "avance_med": 14.0,
+     "avance_moy": 14.6,
+     "pct14": 88,
+     "alertes": 47,
+     "fausses": 2,
+     "pct_fausses": 4.3
+    },
+    "alerte_modele_q60_h3": {
+     "cas": 24,
+     "avance_med": 14.0,
+     "avance_moy": 16.6,
+     "pct14": 96,
+     "alertes": 58,
+     "fausses": 0,
+     "pct_fausses": 0.0
+    },
+    "naif_tendance_k1": {
+     "cas": 24,
+     "avance_med": 7.0,
+     "avance_moy": 9.9,
+     "pct14": 46,
+     "alertes": 31,
+     "fausses": 1,
+     "pct_fausses": 3.2
+    }
+   },
+   "actuel_h3": {
+    "pre_alerte": 6,
+    "aucune": 4,
+    "alerte": 2
+   },
+   "actuel_liste": [
+    {
+     "zone": "Hauts-de-France",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Île-de-France",
+     "niveau_alerte": "alerte"
+    },
+    {
+     "zone": "Pays de la Loire",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Grand Est",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Bourgogne et Franche-Comté",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Normandie",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Centre-Val de Loire",
+     "niveau_alerte": "pre_alerte"
+    },
+    {
+     "zone": "Occitanie",
+     "niveau_alerte": "pre_alerte"
+    }
+   ]
+  }
+ }
+}

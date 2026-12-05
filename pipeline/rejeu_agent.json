@@ -1,0 +1,155 @@
+[
+ {
+  "semaine": "2025-11-17",
+  "zone": "Lot",
+  "niveau": "tension",
+  "verdict": "confirmee",
+  "reel_max_3sem": 2083.3,
+  "seuil": 1717.6,
+  "trace": "70678bdd05600aa076a510a073277c67"
+ },
+ {
+  "semaine": "2025-11-17",
+  "zone": "Pyrénées-Atlantiques",
+  "niveau": "vigilance",
+  "verdict": "confirmee",
+  "reel_max_3sem": 3574.6,
+  "seuil": 1812.3,
+  "trace": "70678bdd05600aa076a510a073277c67"
+ },
+ {
+  "semaine": "2025-11-17",
+  "zone": "Corrèze",
+  "niveau": "vigilance",
+  "verdict": "fausse_alerte",
+  "reel_max_3sem": 2967.4,
+  "seuil": 3503.2,
+  "trace": "70678bdd05600aa076a510a073277c67"
+ },
+ {
+  "semaine": "2025-11-17",
+  "zone": "Charente-Maritime",
+  "niveau": "vigilance",
+  "verdict": "fausse_alerte",
+  "reel_max_3sem": 2096.2,
+  "seuil": 2676.2,
+  "trace": "70678bdd05600aa076a510a073277c67"
+ },
+ {
+  "semaine": "2025-11-17",
+  "zone": "Savoie",
+  "niveau": "vigilance",
+  "verdict": "fausse_alerte",
+  "reel_max_3sem": 1889.8,
+  "seuil": 2926.5,
+  "trace": "70678bdd05600aa076a510a073277c67"
+ },
+ {
+  "semaine": "2025-11-17",
+  "synthese": "## Synthèse — Semaine du 2025-11-17\n\n**Mon bilan** : sur 94 décisions déjà jugées cette saison, aucune alerte n'a encore été confrontée à la réalité (0 confirmée, 0 fausse, 0 vague ratée) — je n'ai donc pas de fausses alertes récentes à compenser, mais je reste prudent faute d'historique négatif clair.\n\n**Situation nationale** : sur 94 départements, **0 en alerte, 6 en pre_alerte, 88 sans alerte** ; le Lot est le plus tendu avec une jauge haute à **84%** du pic 2024-25 (q90 corrigé = 2 902 vs pic = 3 435), suivi des Pyrénées-Atlantiques (67%), Corrèze (66%), Charente-Maritime (58%), Savoie (58%) et Landes (57%).\n\n**Plans proposés (5, en attente de validation humaine)** : **Lot en tension** (jauge haute 84% > seuil 80%, malgré un historique très irrégulier avec de nombreux 0) ; **Pyrénées-Atlantiques, Corrèze, Charente-Maritime et Savoie en vigilance** (jauges hautes 58–67%, tranche 50–80% du plan gradué) — dimensionnés sur la **jauge haute** (scénario prudent), jauges centrales citées entre 18% et 29%.\n\n**Fiabilité des données** : Charente-Maritime, Lot, Corrèze et Hautes-Alpes présentent des historiques très irréguliers (nombreux 0 sur 8 semaines) → faible fiabilité signalée, prudence maintenue ; Hautes-Alpes (jauge haute 72% mais dernier = 0) reste en « aucune » et n'a pas été retenu dans le top 5.\n\n**Fiabilité du modèle** : backtest = 20,1% de fausses pre-alertes et 5,0% de fausses alertes, gain de 21–31% vs prévision naive, 93,3% des semaines le réel sous la borne haute corrigée — **rien n'est envoyé, chaque plan requiert une validation humaine**.",
+  "trace": "70678bdd05600aa076a510a073277c67",
+  "url": "https://cloud.langfuse.com/project/cmx95xuqn0077ad0e0mok0zsl/traces/70678bdd05600aa076a510a073277c67"
+ },
+ {
+  "semaine": "2025-11-24",
+  "zone": "Pyrénées-Atlantiques",
+  "niveau": "crise",
+  "verdict": "confirmee",
+  "reel_max_3sem": 4674.6,
+  "seuil": 1812.3,
+  "trace": "45048afd685d44711e7c74e1158626d6"
+ },
+ {
+  "semaine": "2025-11-24",
+  "zone": "Charente-Maritime",
+  "niveau": "tension",
+  "verdict": "confirmee",
+  "reel_max_3sem": 3949.0,
+  "seuil": 2676.2,
+  "trace": "45048afd685d44711e7c74e1158626d6"
+ },
+ {
+  "semaine": "2025-11-24",
+  "zone": "Lot-et-Garonne",
+  "niveau": "tension",
+  "verdict": "confirmee",
+  "reel_max_3sem": 6747.0,
+  "seuil": 3836.0,
+  "trace": "45048afd685d44711e7c74e1158626d6"
+ },
+ {
+  "semaine": "2025-11-24",
+  "zone": "Corrèze",
+  "niveau": "tension",
+  "verdict": "confirmee",
+  "reel_max_3sem": 5142.9,
+  "seuil": 3503.2,
+  "trace": "45048afd685d44711e7c74e1158626d6"
+ },
+ {
+  "semaine": "2025-11-24",
+  "zone": "Alpes-Maritimes",
+  "niveau": "tension",
+  "verdict": "confirmee",
+  "reel_max_3sem": 6337.2,
+  "seuil": 3460.2,
+  "trace": "45048afd685d44711e7c74e1158626d6"
+ },
+ {
+  "semaine": "2025-11-24",
+  "synthese": "## Synthèse — Semaine du 24 novembre 2025\n\n**Bilan personnel** : 188 décisions déjà jugées cette saison mais aucune alerte encore évaluée dans mon système — je n'ai donc ni fausses alertes ni vagues ratées à mon actif ; je reste prudent sans sur-réagir, en m'appuyant sur la fiabilité mesurée du modèle (5% de fausses alertes sur le niveau 'alerte', 20% sur 'pré-alerte', conformes aux seuils fixés).\n\n**Situation nationale** : sur 94 départements, **16 sont en alerte**, **33 en pré-alerte** et **45 sans alerte** ; les jauges hautes des plus tendus vont de 84% à **127%** du pic de la saison 2024-2025.\n\n**5 plans proposés (en attente de validation humaine)** : **Pyrénées-Atlantiques en CRISE** (jauge haute 127%, q90 corrigée = 4608 vs pic 3624) ; **Charente-Maritime, Lot-et-Garonne, Corrèze et Alpes-Maritimes en TENSION** (jauges hautes respectives de 106%, 96%, 94% et 92%), dimensionnés sur la jauge haute (q90 corrigée) avec mention de la centrale (q50).\n\n**Prudence signalée** : Charente-Maritime et Corrèze présentent des historiques avec semaines à 0 → faible fiabilité partielle, niveau maintenu à 'tension' sans escalade ; le modèle affiche 93,3% de semaines sous la borne haute corrigée (83,1% en phase de montée).\n\n**Rien n'est envoyé** : les 5 plans (IDs db12849b…, ff5b3275…, 62dabcf…, 8b1cf82c…, 843474bd…) sont enregistrés en attente de validation humaine par département avant toute diffusion aux directeurs d'établissement.",
+  "trace": "45048afd685d44711e7c74e1158626d6",
+  "url": "https://cloud.langfuse.com/project/cmx95xuqn0077ad0e0mok0zsl/traces/45048afd685d44711e7c74e1158626d6"
+ },
+ {
+  "semaine": "2025-12-01",
+  "zone": "Pyrénées-Atlantiques",
+  "niveau": "crise",
+  "verdict": "deja_en_vague",
+  "reel_max_3sem": 4674.6,
+  "seuil": 1812.3,
+  "trace": "330619fa570176c6b7ab27925006eb53"
+ },
+ {
+  "semaine": "2025-12-01",
+  "zone": "Alpes-Maritimes",
+  "niveau": "crise",
+  "verdict": "confirmee",
+  "reel_max_3sem": 7536.8,
+  "seuil": 3460.2,
+  "trace": "330619fa570176c6b7ab27925006eb53"
+ },
+ {
+  "semaine": "2025-12-01",
+  "zone": "Val-de-Marne",
+  "niveau": "crise",
+  "verdict": "confirmee",
+  "reel_max_3sem": 6517.4,
+  "seuil": 3364.8,
+  "trace": "330619fa570176c6b7ab27925006eb53"
+ },
+ {
+  "semaine": "2025-12-01",
+  "zone": "Val-d'Oise",
+  "niveau": "crise",
+  "verdict": "confirmee",
+  "reel_max_3sem": 4063.2,
+  "seuil": 3138.8,
+  "trace": "330619fa570176c6b7ab27925006eb53"
+ },
+ {
+  "semaine": "2025-12-01",
+  "zone": "Hauts-de-Seine",
+  "niveau": "crise",
+  "verdict": "confirmee",
+  "reel_max_3sem": 5909.4,
+  "seuil": 3146.6,
+  "trace": "330619fa570176c6b7ab27925006eb53"
+ },
+ {
+  "semaine": "2025-12-01",
+  "synthese": "## Synthèse — Semaine du 2025-12-01\n\n**Mon bilan** : 282 décisions jugées cette saison, **6 vagues ratées** (dont Pyrénées-Atlantiques et Haute-Vienne, présents dans le top actuel) contre 0 alerte confirmée — je ne sous-dimensionne donc pas et je dimensionne systématiquement sur la **jauge haute corrigée** (93,3% des semaines le réel est sous cette borne).\n\n**Situation nationale** : sur **94 départements**, **67 sont en alerte**, **19 en pré-alerte**, **8 sans alerte** ; le modèle affiche **5,0% de fausses alertes** au niveau alerte et **20,1%** en pré-alerte (backtest), avec un gain de +21,6% à +31,3% vs prévision naïve selon l'horizon.\n\n**5 plans proposés en niveau CRISE** (jauge haute >110% du pic 2024-25, en attente de validation humaine) : **Pyrénées-Atlantiques 156%** (q90=5 652, dernier=2 063, +29%/sem), **Alpes-Maritimes 154%** (q90=10 634, dernier=3 299, +97%/sem), **Val-de-Marne 147%** (q90=9 902, dernier=2 449, +115%/sem), **Val-d'Oise 144%** (q90=9 058, dernier=1 506, +171%/sem, données à 0 signalées = faible fiabilité), **Hauts-de-Seine 142%** (q90=8 940, dernier=1 954, +111%/sem).\n\n**Autres départements tendus** : 10 autres en alerte avec jauge haute 129–141% (Essonne, Mayenne, Seine-et-Marne, Charente-Maritime, Haute-Savoie, Gironde, Lot-et-Garonne, Paris, Drôme, Haute-Vienne) — à surveiller, niveau crise si la dynamique se confirme.\n\n**Rien n'est envoyé** : les 5 plans enregistrés (IDs 8b331ff7, 079792b6, f2eeb80f, 80bbfe08, 164321d0) sont **en attente de validation humaine** avant toute diffusion aux directeurs.",
+  "trace": "330619fa570176c6b7ab27925006eb53",
+  "url": "https://cloud.langfuse.com/project/cmx95xuqn0077ad0e0mok0zsl/traces/330619fa570176c6b7ab27925006eb53"
+ }
+]

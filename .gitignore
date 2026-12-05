@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.bak
+*_log.txt
+pipeline/decisions.csv
+pipeline/*_old.parquet
+pipeline/forecasts_dep_p20*.parquet
+pipeline/forecasts_sentinelles_p*.parquet
+.streamlit/secrets.toml
+contexte_tmp/
+*.zip

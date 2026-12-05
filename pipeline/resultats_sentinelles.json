@@ -1,0 +1,311 @@
+{
+ "hivers_evalues": 39,
+ "premier": "1987-1988",
+ "dernier": "2025-2026",
+ "n_previsions": 77679,
+ "gain_vs_naif_h1": 5.0,
+ "gain_vs_naif_h2": 12.3,
+ "gain_vs_naif_h3": 18.1,
+ "sous_borne_corrigee": 90.8,
+ "sous_borne_corrigee_montee": 79.0,
+ "pre_alerte": {
+  "cas": 643,
+  "pct14": 57.7,
+  "avance_moy": 24.6,
+  "pct_fausses": 57.1,
+  "alertes": 2511,
+  "ic95_pct14": [
+   54.3,
+   61.2
+  ],
+  "ic95_pct_fausses": [
+   54.5,
+   59.8
+  ]
+ },
+ "naif_k1.5": {
+  "cas": 643,
+  "pct14": 74.0,
+  "avance_moy": 40.2,
+  "pct_fausses": 54.5,
+  "alertes": 2095,
+  "ic95_pct14": [
+   70.5,
+   77.4
+  ],
+  "ic95_pct_fausses": [
+   51.3,
+   57.8
+  ]
+ },
+ "alerte": {
+  "cas": 643,
+  "pct14": 22.7,
+  "avance_moy": 8.5,
+  "pct_fausses": 44.4,
+  "alertes": 694,
+  "ic95_pct14": [
+   18.2,
+   27.9
+  ],
+  "ic95_pct_fausses": [
+   39.2,
+   50.4
+  ]
+ },
+ "naif_k1": {
+  "cas": 643,
+  "pct14": 49.9,
+  "avance_moy": 22.2,
+  "pct_fausses": 44.6,
+  "alertes": 1273,
+  "ic95_pct14": [
+   46.1,
+   53.8
+  ],
+  "ic95_pct_fausses": [
+   40.2,
+   48.4
+  ]
+ },
+ "par_decennie": {
+  "1980s": {
+   "pre_alerte": {
+    "cas": 59.0,
+    "pct14": 39.0,
+    "avance_moy": 27.6,
+    "pct_fausses": 74.7,
+    "alertes": 186.0
+   },
+   "naif_k1.5": {
+    "cas": 59.0,
+    "pct14": 64.4,
+    "avance_moy": 49.0,
+    "pct_fausses": 58.6,
+    "alertes": 174.0
+   }
+  },
+  "1990s": {
+   "pre_alerte": {
+    "cas": 152.0,
+    "pct14": 50.0,
+    "avance_moy": 22.5,
+    "pct_fausses": 59.8,
+    "alertes": 470.0
+   },
+   "naif_k1.5": {
+    "cas": 152.0,
+    "pct14": 68.4,
+    "avance_moy": 32.3,
+    "pct_fausses": 49.7,
+    "alertes": 435.0
+   }
+  },
+  "2000s": {
+   "pre_alerte": {
+    "cas": 164.0,
+    "pct14": 56.7,
+    "avance_moy": 20.2,
+    "pct_fausses": 59.1,
+    "alertes": 611.0
+   },
+   "naif_k1.5": {
+    "cas": 164.0,
+    "pct14": 76.8,
+    "avance_moy": 38.8,
+    "pct_fausses": 57.9,
+    "alertes": 565.0
+   }
+  },
+  "2010s": {
+   "pre_alerte": {
+    "cas": 169.0,
+    "pct14": 73.4,
+    "avance_moy": 30.5,
+    "pct_fausses": 59.4,
+    "alertes": 648.0
+   },
+   "naif_k1.5": {
+    "cas": 169.0,
+    "pct14": 75.7,
+    "avance_moy": 42.2,
+    "pct_fausses": 55.2,
+    "alertes": 531.0
+   }
+  },
+  "2020s": {
+   "pre_alerte": {
+    "cas": 99.0,
+    "pct14": 55.6,
+    "avance_moy": 22.9,
+    "pct_fausses": 45.0,
+    "alertes": 596.0
+   },
+   "naif_k1.5": {
+    "cas": 99.0,
+    "pct14": 80.8,
+    "avance_moy": 46.0,
+    "pct_fausses": 52.1,
+    "alertes": 390.0
+   }
+  }
+ },
+ "par_hiver": {
+  "1987-1988": {
+   "pre_alerte": 85.6,
+   "naif_k1.5": 70.8
+  },
+  "1988-1989": {
+   "pre_alerte": 70.0,
+   "naif_k1.5": 54.5
+  },
+  "1989-1990": {
+   "pre_alerte": 19.0,
+   "naif_k1.5": 30.0
+  },
+  "1990-1991": {
+   "pre_alerte": 100.0,
+   "naif_k1.5": 95.7
+  },
+  "1991-1992": {
+   "pre_alerte": 56.8,
+   "naif_k1.5": 61.9
+  },
+  "1992-1993": {
+   "pre_alerte": 69.0,
+   "naif_k1.5": 52.6
+  },
+  "1993-1994": {
+   "pre_alerte": 63.6,
+   "naif_k1.5": 38.7
+  },
+  "1994-1995": {
+   "pre_alerte": 0.0,
+   "naif_k1.5": 37.5
+  },
+  "1995-1996": {
+   "pre_alerte": 48.1,
+   "naif_k1.5": 42.4
+  },
+  "1996-1997": {
+   "pre_alerte": 8.3,
+   "naif_k1.5": 22.9
+  },
+  "1997-1998": {
+   "pre_alerte": 83.3,
+   "naif_k1.5": 56.7
+  },
+  "1998-1999": {
+   "pre_alerte": 58.6,
+   "naif_k1.5": 46.2
+  },
+  "1999-2000": {
+   "pre_alerte": 49.2,
+   "naif_k1.5": 41.0
+  },
+  "2000-2001": {
+   "pre_alerte": 86.0,
+   "naif_k1.5": 75.0
+  },
+  "2001-2002": {
+   "pre_alerte": 65.2,
+   "naif_k1.5": 69.0
+  },
+  "2002-2003": {
+   "pre_alerte": 78.2,
+   "naif_k1.5": 71.2
+  },
+  "2003-2004": {
+   "pre_alerte": 67.7,
+   "naif_k1.5": 56.9
+  },
+  "2004-2005": {
+   "pre_alerte": 72.7,
+   "naif_k1.5": 46.0
+  },
+  "2005-2006": {
+   "pre_alerte": 54.1,
+   "naif_k1.5": 64.9
+  },
+  "2006-2007": {
+   "pre_alerte": 41.7,
+   "naif_k1.5": 48.3
+  },
+  "2007-2008": {
+   "pre_alerte": 44.4,
+   "naif_k1.5": 52.9
+  },
+  "2008-2009": {
+   "pre_alerte": 22.8,
+   "naif_k1.5": 34.2
+  },
+  "2009-2010": {
+   "pre_alerte": 65.2,
+   "naif_k1.5": 50.8
+  },
+  "2010-2011": {
+   "pre_alerte": 41.9,
+   "naif_k1.5": 50.0
+  },
+  "2011-2012": {
+   "pre_alerte": 79.5,
+   "naif_k1.5": 62.1
+  },
+  "2012-2013": {
+   "pre_alerte": 22.9,
+   "naif_k1.5": 45.7
+  },
+  "2013-2014": {
+   "pre_alerte": 86.6,
+   "naif_k1.5": 76.3
+  },
+  "2014-2015": {
+   "pre_alerte": 37.8,
+   "naif_k1.5": 50.6
+  },
+  "2015-2016": {
+   "pre_alerte": 76.8,
+   "naif_k1.5": 76.0
+  },
+  "2016-2017": {
+   "pre_alerte": 58.3,
+   "naif_k1.5": 37.8
+  },
+  "2017-2018": {
+   "pre_alerte": 27.9,
+   "naif_k1.5": 48.2
+  },
+  "2018-2019": {
+   "pre_alerte": 71.2,
+   "naif_k1.5": 36.7
+  },
+  "2019-2020": {
+   "pre_alerte": 70.8,
+   "naif_k1.5": 69.4
+  },
+  "2020-2021": {
+   "pre_alerte": 100.0,
+   "naif_k1.5": 88.5
+  },
+  "2021-2022": {
+   "pre_alerte": 28.7,
+   "naif_k1.5": 42.3
+  },
+  "2022-2023": {
+   "pre_alerte": 51.0,
+   "naif_k1.5": 51.8
+  },
+  "2023-2024": {
+   "pre_alerte": 38.8,
+   "naif_k1.5": 49.3
+  },
+  "2024-2025": {
+   "pre_alerte": 40.2,
+   "naif_k1.5": 48.6
+  },
+  "2025-2026": {
+   "pre_alerte": 48.5,
+   "naif_k1.5": 54.9
+  }
+ }
+}

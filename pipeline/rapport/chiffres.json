@@ -1,0 +1,72 @@
+{
+ "pic_2025": {
+  "date": "2025-12-29",
+  "nb": 4781,
+  "part_pct": 5.47
+ },
+ "hosp_apres_urg_semaine": 87372,
+ "actuel_nat": {
+  "date": "2026-11-23",
+  "nb": 562,
+  "an_dernier_meme_semaine": 576
+ },
+ "exemples": {
+  "Val-d'Oise": {
+   "seuil_franchi": "2025-12-22",
+   "avance_pre_alerte_j": 28,
+   "avance_alerte_j": 21
+  },
+  "Nord": {
+   "seuil_franchi": "2025-12-22",
+   "avance_pre_alerte_j": 28,
+   "avance_alerte_j": 21
+  },
+  "Rhône": {
+   "seuil_franchi": "2025-12-22",
+   "avance_pre_alerte_j": 28,
+   "avance_alerte_j": 28
+  },
+  "Bouches-du-Rhône": {
+   "seuil_franchi": "2025-12-08",
+   "avance_pre_alerte_j": 14,
+   "avance_alerte_j": 7
+  }
+ },
+ "actuel_dep": {
+  "aucune": 49,
+  "pre_alerte": 26,
+  "alerte": 19
+ },
+ "top5": [
+  {
+   "zone": "Seine-et-Marne",
+   "jauge_centrale_pct": 68.0,
+   "jauge_haute_pct": 119.0,
+   "niveau_alerte_3sem": "alerte"
+  },
+  {
+   "zone": "Oise",
+   "jauge_centrale_pct": 48.0,
+   "jauge_haute_pct": 106.0,
+   "niveau_alerte_3sem": "alerte"
+  },
+  {
+   "zone": "Val-d'Oise",
+   "jauge_centrale_pct": 53.0,
+   "jauge_haute_pct": 104.0,
+   "niveau_alerte_3sem": "alerte"
+  },
+  {
+   "zone": "Eure",
+   "jauge_centrale_pct": 43.0,
+   "jauge_haute_pct": 103.0,
+   "niveau_alerte_3sem": "alerte"
+  },
+  {
+   "zone": "Pas-de-Calais",
+   "jauge_centrale_pct": 52.0,
+   "jauge_haute_pct": 101.0,
+   "niveau_alerte_3sem": "alerte"
+  }
+ ]
+}
