@@ -1,5 +1,4 @@
 import os, json, time, numpy as np, pandas as pd, streamlit as st, plotly.graph_objects as go
-import streamlit.components.v1 as components
 from html import escape
 import db
 from regions import REGIONS, REGION_DE
@@ -11,7 +10,20 @@ K = json.load(open(os.path.join(ICI, "chiffres_cles.json"), encoding="utf-8"))
 
 NAVY, BLEU, CREME, CARTE, LIGNE, GRIS = "#14213D", "#1F3A68", "#FBF8F1", "#FFFDF8", "#E7DFCF", "#8C8578"
 BRIQUE, OCRE, SAUGE, CIEL, SABLE = "#B4442E", "#C98A2B", "#6B8F71", "#A9BCD6", "#ECE4D4"
-GEOJSON = "https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/departements-version-simplifiee.geojson"
+GEOJSON_URL = "https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/departements-version-simplifiee.geojson"
+
+
+@st.cache_resource(show_spinner=False)
+def charger_geojson():
+    """Contours des departements en local (Wi-Fi du lieu peu fiable) ; l'URL ne sert qu'en secours."""
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "assets", "departements.geojson"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return GEOJSON_URL
+
+
+GEOJSON = charger_geojson()
 COUL_NIVEAU = {"alerte": BRIQUE, "pre_alerte": OCRE, "sous_seuil": SAUGE}
 VERDICTS = T["verdict_plan"]
 CLES = T["cles_action"]
@@ -248,10 +260,11 @@ gains = "".join(f"""<div class="gain"><div class="gain-n" data-n="{n}" data-pre=
                                           (round(BAISSE_RATEES), "−", "%", T["gain_ratees"], T["gain_ratees_c"].format(
                                               a=int(DERNIERE.sys_rate) if DERNIERE is not None else 0, b=int(DERNIERE.nai_rate) if DERNIERE is not None else 0, s=SAISON_COURT)),
                                           (round(GAIN_H2), "−", "%", T["gain_erreur"], T["gain_erreur_c"])])
-components.html(f"""
+st.iframe(f"""<!DOCTYPE html>
 <style>
 {POLICES}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{ overflow: hidden; }}
 body {{ font-family: Inter, system-ui, sans-serif; color: {NAVY}; background: transparent; }}
 .hero {{ position: relative; overflow: hidden; background: {NAVY}; border-radius: 24px; padding: 34px 40px 30px 40px; color: {CREME}; }}
 .vagues {{ position: absolute; left: 0; bottom: 0; height: 120px; opacity: .22; }}
@@ -276,7 +289,8 @@ body {{ font-family: Inter, system-ui, sans-serif; color: {NAVY}; background: tr
 .gain-n {{ font-family: 'Source Serif 4', Georgia, serif; font-size: 2rem; font-weight: 700; color: {CREME}; }}
 .gain-l {{ font-size: .88rem; font-weight: 600; margin-top: 2px; }}
 .gain-c {{ font-size: .76rem; color: {CIEL}; margin-top: 6px; }}
-@media (max-width: 720px) {{ .haut {{ flex-direction: column; }} .gains {{ grid-template-columns: repeat(2, 1fr); }} }}
+@media (max-width: 1000px) {{ .haut {{ flex-direction: column; gap: 20px; }} .gains {{ grid-template-columns: repeat(2, 1fr); }} }}
+@media (max-width: 520px) {{ .hero {{ padding: 24px; }} .kpis {{ flex-wrap: wrap; }} .gains {{ grid-template-columns: 1fr; }} .nom {{ font-size: 2.6rem; }} }}
 </style>
 <div class="hero">
   <svg class="vagues" viewBox="0 0 2400 120" preserveAspectRatio="none" width="200%">
@@ -290,7 +304,7 @@ body {{ font-family: Inter, system-ui, sans-serif; color: {NAVY}; background: tr
         <div class="nom">OGUR</div>
       </div>
       <div class="accroche">{T["accroche"]}</div>
-      <div class="direct"><span class="point"></span>{T['direct']} · {T['france'] if NATIONAL else NOM_VUE} · {T['nb_dep'].format(n=len(TAB_R))} · {T['donnees_du'].format(d=pd.Timestamp(K['dep']['actuel']['date_donnees']).strftime(FORMAT_DATE))}</div>
+      <div class="direct"><span class="point"></span>{T['direct']} · {T['france'] if NATIONAL else NOM_VUE} · {T['nb_dep'].format(n=len(TAB_R))} · {T['donnees_du'].format(d=DATE_PREV.strftime(FORMAT_DATE))}</div>
     </div>
     <div class="kpis">{compteurs}</div>
   </div>
@@ -305,7 +319,7 @@ document.querySelectorAll('[data-n]').forEach((el, i) => {{
   requestAnimationFrame(f);
 }});
 </script>
-""", height=392)
+""", height="content")
 
 o1, o2, o3, o4, o5 = st.tabs(T["onglets"])
 
@@ -466,8 +480,11 @@ with o3:
                 width="stretch", hide_index=True)
 
 with o4:
-    v, ms = verdicts_saison(SAISON_REJEU)
-    v = v.copy()
+    try:
+        v, ms = verdicts_saison(SAISON_REJEU)
+        v = v.copy()
+    except Exception:
+        v, ms = pd.DataFrame(columns=["date_prevision", "zone", "dernier", "seuil", "decision_modele", "verdict_modele", "verdict_naif"]), 0
     semaines = sorted(v.date_prevision.unique())
     v["etat"] = np.select([v.dernier >= v.seuil, v.decision_modele == "alerte", v.decision_modele == "pre_alerte"], [3, 2, 1], 0)
     v["etat_txt"] = v.etat.map(T["etat"])
@@ -481,8 +498,10 @@ with o4:
         c = cum.loc[s]
         return T["rejeu_semaine"].format(d=pd.Timestamp(s).strftime(FORMAT_DATE), a=int(c.sc), b=int(c.sf), c=int(c.sr), x=int(c.nc), y=int(c.nf), z=int(c.nr))
 
-    def trace(s):
+    def trace(s, complet=False):
         w = v[v.date_prevision == s]
+        if not complet:   # les frames ne portent que les valeurs : les contours restent ceux de la premiere trace
+            return go.Choropleth(locations=w.zone, z=w.etat, customdata=w[["etat_txt", "verdict_txt"]])
         return go.Choropleth(geojson=GEOJSON, featureidkey="properties.nom", locations=w.zone, z=w.etat, zmin=0, zmax=3, colorscale=echelle,
                              showscale=False, marker_line_color=CREME, marker_line_width=0.6, customdata=w[["etat_txt", "verdict_txt"]],
                              hovertemplate="<b>%{location}</b><br>%{customdata[0]}<br>%{customdata[1]}<extra></extra>")
@@ -490,20 +509,23 @@ with o4:
     section(T["rejeu_titre"].format(s=SAISON_COURT), T["rejeu_sous"])
     html('<div class="legende">' + "".join(f'<span><i style="background:{c}"></i>{T["etat_legende"][k]}</span>'
                                            for k, c in enumerate([SABLE, OCRE, BRIQUE, NAVY])) + "</div>")
-    rejeu = go.Figure(data=[trace(semaines[0])], frames=[go.Frame(data=[trace(s)], name=str(i), layout=dict(title_text=titre(s))) for i, s in enumerate(semaines)])
-    rejeu.update_layout(title=dict(text=titre(semaines[0]), x=0, font=dict(size=13)),
-                        updatemenus=[dict(type="buttons", direction="left", x=0, y=-0.02, xanchor="left", yanchor="top", pad=dict(r=10, t=10),
-                                          bgcolor=CARTE, bordercolor=LIGNE, font=dict(color=NAVY),
-                                          buttons=[dict(label=T["lecture"], method="animate", args=[None, dict(frame=dict(duration=700, redraw=True), transition=dict(duration=0), fromcurrent=True)]),
-                                                   dict(label=T["pause"], method="animate", args=[[None], dict(mode="immediate", frame=dict(duration=0, redraw=False))])])],
-                        sliders=[dict(active=0, x=0.16, len=0.84, y=-0.02, yanchor="top", pad=dict(t=10), bgcolor=SABLE, activebgcolor=NAVY, bordercolor=LIGNE,
-                                      currentvalue=dict(visible=False), font=dict(color=GRIS, size=10),
-                                      steps=[dict(label=pd.Timestamp(s).strftime(FORMAT_DATE_COURT), method="animate",
-                                                  args=[[str(i)], dict(mode="immediate", frame=dict(duration=0, redraw=True), transition=dict(duration=0))])
-                                             for i, s in enumerate(semaines)])])
-    mise_en_forme(geo(rejeu), 620, legende=False).update_layout(margin=dict(l=8, r=8, t=50, b=70))
-    st.plotly_chart(rejeu, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
-    st.caption(f"{len(v)} verdicts · `vague.verdicts` {ms:.0f} ms")
+    if semaines:
+        rejeu = go.Figure(data=[trace(semaines[0], complet=True)], frames=[go.Frame(data=[trace(s)], name=str(i), layout=dict(title_text=titre(s))) for i, s in enumerate(semaines)])
+        rejeu.update_layout(title=dict(text=titre(semaines[0]), x=0, font=dict(size=13)),
+                            updatemenus=[dict(type="buttons", direction="left", x=0, y=-0.02, xanchor="left", yanchor="top", pad=dict(r=10, t=10),
+                                              bgcolor=CARTE, bordercolor=LIGNE, font=dict(color=NAVY),
+                                              buttons=[dict(label=T["lecture"], method="animate", args=[None, dict(frame=dict(duration=700, redraw=True), transition=dict(duration=0), fromcurrent=True)]),
+                                                       dict(label=T["pause"], method="animate", args=[[None], dict(mode="immediate", frame=dict(duration=0, redraw=False))])])],
+                            sliders=[dict(active=0, x=0.16, len=0.84, y=-0.02, yanchor="top", pad=dict(t=10), bgcolor=SABLE, activebgcolor=NAVY, bordercolor=LIGNE,
+                                          currentvalue=dict(visible=False), font=dict(color=GRIS, size=10),
+                                          steps=[dict(label=pd.Timestamp(s).strftime(FORMAT_DATE_COURT), method="animate",
+                                                      args=[[str(i)], dict(mode="immediate", frame=dict(duration=0, redraw=True), transition=dict(duration=0))])
+                                                 for i, s in enumerate(semaines)])])
+        mise_en_forme(geo(rejeu), 620, legende=False).update_layout(margin=dict(l=8, r=8, t=50, b=70))
+        st.plotly_chart(rejeu, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
+        st.caption(f"{len(v)} verdicts · `vague.verdicts` {ms:.0f} ms")
+    else:
+        st.info(T["rejeu_vide"].format(s=SAISON_COURT))
 
     if len(BS):
         section(T["saison_titre"])
