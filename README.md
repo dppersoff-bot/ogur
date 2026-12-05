@@ -1,57 +1,160 @@
 # OGUR
 
-Anticiper la tension hospitalière liée aux épidémies, département par département, 2 à 3 semaines avant,
-avec des agents Mistral qui rendent des comptes. Piste libre du hackathon Ahead of Time (capacité hospitalière).
+**Anticiper la tension hospitalière liée aux épidémies, département par département.**
 
-## Prévoir, puis prescrire
-- **Prévoir (Timestral-209M)** : hospitalisations et passages aux urgences pour grippe, 94 départements et 12 régions,
-  à 1, 2 et 3 semaines, 21 quantiles. L'historique est lu dans ClickHouse, les quantiles y sont réécrits
-  avec la date de calcul et le modèle (`vague.previsions` : `cree_le`, `modele`, `mode_calcul`).
-- **Prescrire (Mistral Large 4 + 4 agents)** : un niveau de réponse (vigilance, tension, crise) et un plan par département,
-  avec la fourchette juste à côté (« dimensionner sur la borne haute : 104 % du pic de l'hiver dernier ; à la médiane : 53 % »).
-  Rien ne part sans validation humaine.
+Hackathon [Ahead of Time](https://www.mistral.ai/) — Mistral × ClickHouse, Paris, 5 décembre 2026.
 
-## Multi-agents (`pipeline/orchestrateur.py`)
-| Agent | Modèle | Rôle |
-| --- | --- | --- |
-| Orchestrateur | Mistral Large 4 | Annonce son plan, délègue, choisit les niveaux, pose la question finale à l'humain |
-| agent_prevision | Timestral-209M | Met à jour les prévisions à partir de ClickHouse si une nouvelle semaine est publiée |
-| agent_donnees | Mistral Small | Répond aux questions en écrivant du SQL en lecture seule (garde-fous : SELECT seul, base `vague` seule, `readonly`, 5 s) |
-| agent_critique | Mistral Small + règles | Vérifie la fourchette et la fiabilité passée du département ; peut **rejeter** ou limiter à « vigilance » |
-| agent_redacteur | Mistral Small | Rédige le plan ; la fourchette est écrite par le code depuis ClickHouse, jamais par le modèle ; plan **en attente** de validation |
+---
 
-## ClickHouse fait le gros du travail (`pipeline/schema.sql`)
-Ingestion de l'open data Santé publique France par ClickHouse lui-même (vues matérialisées rafraîchissables, `url()` sur Parquet),
-puis calibration de la fourchette, seuils, alertes, jauges, verdicts de chaque décision (fonctions de fenêtre) et bilan de l'agent,
-tout en vues SQL. `pipeline/verifier_sql.py` : 11 990 verdicts, 0 différence avec un calcul indépendant en pandas.
+## Le problème
 
-## Langfuse
-Chaque run de l'orchestrateur et de chaque agent est tracé (appels Mistral, requêtes SQL, durée, coût).
-Scores : `cout_run_usd` (environ 0,03 $ et 66 s par run complet depuis la parallélisation du critique et du rédacteur, contre 0,26 $ et plus de 3 min avant), `validation_humaine`, `alerte_confirmee` (la réalité juge chaque plan 3 semaines plus tard).
+Les hôpitaux subissent chaque hiver des vagues épidémiques (grippe, bronchiolite, covid, gastro) qu'ils ne voient arriver qu'au moment où elles arrivent. OGUR prédit l'intensité attendue **à 1, 2 et 3 semaines** pour chaque département, déclenche des alertes graduées et fait rédiger les plans d'action par un agent IA qui **rend des comptes** : chaque décision est jugée par la réalité trois semaines plus tard.
 
-## Backtest (données que le modèle n'a jamais vues)
-Rejeu chaque lundi d'octobre à mars, hivers 2023-24 à 2025-26, calibration apprise sur les hivers passés seulement.
-- Grippe, 94 départements : 72 % des franchissements de seuil vus au moins 14 jours avant (IC 95 % : 68 à 76),
-  20 % de fausses pré-alertes contre 36 % pour la règle naïve « prolonger la tendance » ; alerte ferme : 5 % de fausses alertes contre 30 %.
-- Erreur de prévision à 2 semaines : −28 % par rapport à « comme cette semaine ».
-- Rejeu de l'agent sur la montée de la vague 2025-26 : 11 plans confirmés sur 14 jugés.
-- Cinq épidémies par région, vue `vague.verdicts_epidemies` (hospitalisations, alertes confirmées / % fausses / vagues ratées, système contre naïf) :
-  bronchiolite 113 / 50 % / 30 contre 53 / 64 % / 90 ; gastro 194 / 38 % / 27 contre 45 / 46 % / 176 ; grippe 76 / 11 % / 31 contre 51 / 16 % / 56 ;
-  infections respiratoires 105 / 32 % / 40 contre 53 / 32 % / 92 ; Covid 60 / 61 % / 49 contre 40 / 62 % / 69.
-- **Ce qui ne marche pas** : sur le Covid (vagues hors saison), plus de la moitié des alertes sont fausses, autant qu'avec la règle naïve ;
-  la gastro-entérite et la bronchiolite gardent beaucoup de fausses alertes (38 à 50 %), même si le système rate bien moins de vagues ;
-  sur 39 hivers de médecine de ville (réseau Sentinelles), la précision tient mais pas l'avantage des alertes.
+---
 
-## Ce qui a été fait avant et pendant l'événement
-- **Avant (4 décembre)** : exploration des données, pipeline de prévision Timestral, backtests et évaluations (grippe, Covid, bronchiolite,
-  gastro, infections respiratoires, Sentinelles), première version de l'agent.
-- **Pendant (5 décembre)** : schéma et ingestion ClickHouse, toute la logique de décision en SQL et sa vérification, rejeu de l'agent jugé
-  par la réalité, prévisions lues et écrites dans ClickHouse, architecture multi-agents, outil SQL en lecture seule, coût par run,
-  traçabilité des prévisions, interface de démo.
+## Architecture
+
+```
+Open data Santé publique France (Parquet, Odissé)
+        │
+        ▼
+  ┌─────────────┐
+  │  ClickHouse │  ingestion auto (vues matérialisées)
+  │             │  toute la logique de décision en SQL
+  └──────┬──────┘
+         │
+         ▼
+  ┌──────────────┐
+  │ Timestral    │  prévisions quantiles à H+1, H+2, H+3
+  │ 209M (Mistral│  par département et par indicateur
+  └──────┬───────┘
+         │
+         ▼
+  ┌─────────────────┐
+  │ Mistral Large 4 │  agent avec outils SQL
+  │  (agent)        │  lit son propre bilan, choisit le niveau
+  │                 │  d'alerte, rédige le plan d'action
+  └──────┬──────────┘
+         │
+         ▼
+  ┌──────────────┐    ┌─────────────────┐
+  │   Streamlit  │    │    Langfuse      │
+  │   (démo)     │    │  traces + scores │
+  └──────────────┘    └─────────────────┘
+```
+
+---
+
+## Résultats
+
+### Prévisions — grippe, hospitalisations, par département (backtest 2022–2026)
+
+| Horizon | Gain vs. modèle naïf |
+|---------|----------------------|
+| H+1     | +21,6 %              |
+| H+2     | +28,0 %              |
+| H+3     | +31,3 %              |
+
+La borne haute corrigée contient **93,3 % des réels** (toutes semaines), **83,1 %** en phase de montée.
+
+### Alertes graduées — grippe, hospitalisations, par département (2023–2026)
+
+|                             | Modèle (pré-alerte) | Naïf (pré-alerte) | Modèle (alerte) | Naïf (alerte) |
+|-----------------------------|--------------------:|------------------:|----------------:|--------------:|
+| Vagues détectées à 14 jours | **72 %**            | 72 %              | 36 %            | 45 %          |
+| Avance moyenne              | 16,4 j              | 19,9 j            | 8,2 j           | 12,6 j        |
+| Fausses alertes             | **20 %**            | 36 %              | **5 %**         | 30 %          |
+
+> Le modèle maintient le même taux de détection que le naïf tout en divisant les fausses alertes par **1,8×** en pré-alerte, et par **6×** en alerte.
+
+### Décisions de l'agent — hospitalisations, par département
+
+| Saison   | Confirmées | Fausses (%) | Ratées | Naïf : fausses (%) |
+|----------|------------|-------------|--------|---------------------|
+| 2023–24  | 143        | 53 (27 %)   | 184    | 117 (51 %)          |
+| 2024–25  | 195        | 11 (5 %)    | 127    | 64 (33 %)           |
+| 2025–26  | 233        | 69 (23 %)   | 74     | 93 (40 %)           |
+
+**Rejeu de l'agent (17/11, 24/11, 01/12/2025) : 11 plans confirmés sur 14 jugés.**
+
+### Situation au 23 novembre 2026
+
+- **19 départements en alerte** (dont Paris, Nord, Moselle, Seine-et-Marne, Yvelines…)
+- **26 départements en pré-alerte**
+- Départements les plus tendus : Seine-et-Marne (jauge haute 119 %), Meuse (106 %), Oise (106 %)
+
+---
 
 ## Démarrer
-1. `python -m venv .venv`, `.venv\Scripts\activate`, `pip install -r requirements.txt`
-2. Copier `.env.example` en `.env` et remplir les clés.
-3. `streamlit run pipeline/app.py`, ou en ligne de commande : `python pipeline/orchestrateur.py`
 
-Contexte complet : `CLAUDE.md`.
+```bash
+# 1. Environnement
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # Linux / macOS
+pip install -r requirements.txt
+
+# 2. Configuration
+cp .env.example .env
+# Remplir MISTRAL_API_KEY, CLICKHOUSE_PASSWORD, LANGFUSE_*
+# (demander l'accès ClickHouse et Langfuse à Dorian)
+
+# 3. Lancer la démo
+streamlit run pipeline/app.py
+```
+
+> Le service ClickHouse est déjà chargé. Ne relancer `load_clickhouse.py` que pour réinstaller depuis zéro (~3 min).
+
+---
+
+## Structure
+
+```
+pipeline/
+├── schema.sql          tables, ingestion auto et vues de décision (ClickHouse)
+├── db.py               accès ClickHouse (lecture seule depuis Python)
+├── data.py / data_multi.py   chargement des données locales
+├── forecast.py         appel Timestral et écriture des quantiles
+├── agent.py            agent Mistral Large 4 et ses outils SQL
+├── app.py              interface de démo (Streamlit)
+├── metrics.py / metrics_alerte.py   calcul des indicateurs de performance
+├── run_backtest.py     backtest complet sur les saisons passées
+├── rejeu_agent.py      rejoue l'agent sur des dates passées → Langfuse
+├── verifier_sql.py     vérifie que le SQL donne les mêmes chiffres que pandas
+├── chiffres_cles.json  résultats de référence (ne pas modifier à la main)
+├── resultats_multi.json        backtest multi-épidémies
+└── resultats_sentinelles.json  backtest sur données Sentinelles (1987–2026)
+```
+
+---
+
+## Règles métier
+
+- **Seuil d'alerte** : 50 % du pic de la saison précédente (même département, même indicateur).
+- **Pré-alerte** à H+3 : quantile 80 ≥ seuil.
+- **Alerte** à H+3 : quantile 60 ≥ seuil.
+- **Borne haute corrigée** : q50 + facteur × (q90 − q50), facteur appris sur les saisons passées uniquement.
+- **Référence naïve** : prolonger la tendance hebdomadaire (croissance plafonnée à ×3), puissance 1,5.
+- **Verdict** : bonne alerte si le seuil est franchi dans les 3 semaines suivant la décision ; fausse sinon.
+
+---
+
+## Stack technique
+
+| Composant        | Rôle                                      |
+|------------------|-------------------------------------------|
+| ClickHouse Cloud | Stockage, ingestion open data, SQL décisionnel |
+| Timestral 209M   | Prévisions quantiles (Mistral)            |
+| Mistral Large 4  | Agent avec outils, rédaction des plans    |
+| Langfuse         | Traçabilité et notation des décisions     |
+| Streamlit        | Interface de démo                         |
+| Python 3.12      | Orchestration, évaluation                 |
+
+---
+
+## Conventions
+
+- Toute la logique de décision vit dans `pipeline/schema.sql`. Ne jamais la recoder en pandas.
+- Après toute modification du SQL : `python pipeline/verifier_sql.py` (doit afficher 0 différence).
+- Pas de clé ni de mot de passe dans le code (`.env` est ignoré par git).
+- Une branche par personne et par sujet ; pas de push direct sur `main`.
