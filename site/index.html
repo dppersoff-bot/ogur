@@ -3,110 +3,296 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OGUR · See the flu wave three weeks ahead</title>
-<meta name="description" content="OGUR forecasts epidemic-driven hospital strain in every French department, three weeks ahead, and has accountable AI agents draft the action plans.">
-<meta name="theme-color" content="#14213D">
+<title>OGUR · See the flu wave three weeks early</title>
+<meta name="description" content="OGUR forecasts epidemic-driven hospital strain in every French department three weeks ahead, and has accountable Mistral agents draft the action plans.">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --navy: #14213D; --bleu: #1F3A68; --creme: #FBF8F1; --carte: #FFFDF8; --ligne: #E7DFCF; --ciel: #A9BCD6;
-  --gris-texte: #6B655A; --brique: #B4442E;
-  --serif: 'Source Serif 4', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--creme); }
-body { font-family: var(--sans); color: var(--navy); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
-.page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
-.hero { position: relative; overflow: hidden; background: var(--navy); color: var(--creme); border-radius: 24px; padding: 48px 48px 40px; }
-.vagues { position: absolute; left: 0; bottom: 0; height: 140px; opacity: .2; pointer-events: none; }
-.vagues path { animation: glisse 14s linear infinite; }
-.vagues path:nth-child(2) { animation-duration: 20s; opacity: .6; }
-@keyframes glisse { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marque { position: relative; display: flex; align-items: center; gap: 14px; }
-.logo { width: 52px; height: 52px; border-radius: 14px; background: var(--creme); display: grid; place-items: center; flex: none; }
-.nom { font-family: var(--serif); font-size: 3rem; font-weight: 700; letter-spacing: .06em; line-height: 1; }
-h1 { position: relative; font-family: var(--serif); font-weight: 600; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.2;
-     margin-top: 28px; max-width: 24ch; text-wrap: balance; color: #F2ECDF; }
-.intro { position: relative; max-width: 60ch; margin-top: 16px; font-size: 1.05rem; color: #D9D3C5; text-wrap: pretty; }
-.actions { position: relative; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.bouton { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: .95rem;
-          text-decoration: none; transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out); }
-.bouton:active { transform: scale(0.98); }
-.bouton:focus-visible { outline: 2px solid var(--ciel); outline-offset: 3px; }
-.principal { background: var(--creme); color: var(--navy); }
-.secondaire { border: 1px solid rgba(251,248,241,.3); color: var(--creme); }
-.note-app { position: relative; margin-top: 14px; font-size: .82rem; color: var(--ciel); }
-.chiffres { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
-.chiffre { background: rgba(251,248,241,.07); border: 1px solid rgba(251,248,241,.14); border-radius: 16px; padding: 16px; }
-.chiffre b { display: block; font-family: var(--serif); font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.chiffre span { display: block; font-weight: 600; font-size: .9rem; margin-top: 2px; }
-.chiffre small { display: block; font-size: .78rem; color: var(--ciel); margin-top: 6px; font-variant-numeric: tabular-nums; }
-h2 { font-family: var(--serif); font-weight: 600; font-size: 1.6rem; margin: 56px 0 8px; text-wrap: balance; }
-.sous { color: var(--gris-texte); max-width: 64ch; }
-.etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; list-style: none; counter-reset: e; }
-.etapes li { background: var(--carte); border: 1px solid var(--ligne); border-radius: 16px; padding: 18px 20px; counter-increment: e; }
-.etapes li::before { content: counter(e); display: block; font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--ciel); }
-.etapes b { display: block; margin-top: 4px; }
-.etapes p { font-size: .88rem; color: var(--gris-texte); margin-top: 4px; }
-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--ligne); font-size: .85rem; color: var(--gris-texte);
-         display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-@media (hover: hover) and (pointer: fine) {
-  .principal:hover { background: #EFE8DA; }
-  .secondaire:hover { background: rgba(251,248,241,.08); }
-}
-@media (max-width: 860px) {
-  .hero { padding: 32px 24px; }
-  .chiffres, .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 480px) { .chiffres, .etapes { grid-template-columns: 1fr; } .nom { font-size: 2.4rem; } }
-@media (prefers-reduced-motion: reduce) { .vagues path { animation: none; } .bouton { transition: none; } }
+:root{--bg:#FFFFFF;--bg2:#FAFAFA;--fg:#0A0A0A;--mu:#6B6B6B;--mu2:#3F3F3F;--card:#F4F4F4;--line:#E8E8E8;--inv:#0A0A0A;--on-inv:#FFFFFF;
+  --glass:rgba(250,250,250,.86);--shadow:rgba(0,0,0,.24);--m1:#2E2E2E;--m2:#171717;--m3:#0B0B0B;--mfg:#F4F4F4;--mmu:#9C9C9C;
+  --dot:rgba(238,238,238,.95);--brush:rgba(255,255,255,.03);--hi:rgba(255,255,255,.09);
+  --alerte:#B4442E;--pre:#B07A22;--sous:#5E8566;--ease:cubic-bezier(.23,1,.32,1);color-scheme:light}
+html[data-theme=dark]{--bg:#0C0C0D;--bg2:#121214;--fg:#EDEDED;--mu:#8E8E93;--mu2:#BDBDC2;--card:#161618;--line:#26262A;--inv:#EDEDED;--on-inv:#0C0C0D;
+  --glass:rgba(18,18,20,.78);--shadow:rgba(0,0,0,.8);--m1:#3B3B3F;--m2:#232326;--m3:#18181A;--mfg:#F2F2F2;--mmu:#A1A1A6;
+  --dot:rgba(225,225,230,.78);--brush:rgba(255,255,255,.035);--hi:rgba(255,255,255,.14);--alerte:#E0735C;--pre:#D9A54A;--sous:#8DB496;color-scheme:dark}
+html[data-theme=dark] .card,html[data-theme=dark] .step,html[data-theme=dark] .pst,html[data-theme=dark] .stat{box-shadow:inset 0 0 0 1px rgba(255,255,255,.055)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--fg);font:17px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .45s ease,color .45s ease}
+::selection{background:var(--fg);color:var(--bg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+header{position:sticky;top:0;z-index:30;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme=dark] header{box-shadow:0 1px 0 rgba(255,255,255,.05)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.03em;font-size:19px;text-decoration:none}
+.logo svg{width:26px;height:26px}
+.hd-r{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--fg);font:500 14px Geist,sans-serif;text-decoration:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--fg);cursor:pointer;display:grid;place-items:center;flex:none}
+.icon-btn .sun{display:none}html[data-theme=dark] .icon-btn .sun{display:block}html[data-theme=dark] .icon-btn .moon{display:none}
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 40px -18px var(--shadow),0 0 0 1px var(--line)}
+.dock::-webkit-scrollbar{display:none}
+.dock a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;color:var(--fg);text-decoration:none;font:500 14px Geist,sans-serif;white-space:nowrap;transition:background-color .3s ease,color .3s ease}
+.dock a.on{background:var(--inv);color:var(--on-inv)}
+.dock .tn{padding:0 10px 0 12px;font:12px "Geist Mono",monospace;color:var(--mu);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.dock .tn i{width:7px;height:7px;border-radius:50%;background:var(--alerte);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(max-width:860px){.dock .tn{display:none}}
+@media(max-width:600px){.dock a{padding:0 9px;font-size:13px}}
+section{padding:96px 0 0}
+.kicker{font:500 12px "Geist Mono",monospace;color:var(--mu)}
+h1,h2,h3{margin:0}
+h1{font-size:clamp(44px,6.6vw,96px);font-weight:600;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(36px,4.8vw,66px);font-weight:600;letter-spacing:-.045em;line-height:.98;margin-top:12px;text-wrap:balance}
+h3{font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.lead{font-size:19px;color:var(--mu2);max-width:720px;margin:22px 0 0;text-wrap:pretty}
+p{color:var(--mu2)}
+b{font-weight:600;color:var(--fg)}
+.hero{padding:72px 0 0;text-align:center}
+.hero h1{margin-top:14px}
+.hero .lead{margin-left:auto;margin-right:auto;max-width:660px}
+.hero .cta{justify-content:center}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;font:500 16px Geist,sans-serif;text-decoration:none;border:0;color:var(--fg);background:var(--card);cursor:pointer;transition:transform .16s var(--ease),background-color .3s ease,color .3s ease}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--inv);color:var(--on-inv)}
+.metals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:56px;text-align:left}
+@media(max-width:900px){.metals{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.metals{gap:10px}.metal{min-height:140px;padding:16px}.metal .nm{font-size:19px}.blob{width:150px;height:160px}}
+.metal{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:200px;padding:22px;border-radius:20px;text-decoration:none;background:linear-gradient(160deg,var(--m1) 0%,var(--m2) 55%,var(--m3) 100%);color:var(--mfg);box-shadow:0 30px 50px -28px var(--shadow),inset 0 1px 0 var(--hi);transition:transform .45s var(--ease)}
+html[data-theme=dark] .metal{box-shadow:0 30px 60px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07)}
+.metal::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--brush) 0 1px,transparent 1px 3px);pointer-events:none}
+.metal>span{position:relative}
+.metal .mm{font:12px "Geist Mono",monospace;color:var(--mmu)}
+.metal .nm{margin-top:4px;font-size:24px;font-weight:600;letter-spacing:-.03em}
+.blob{position:absolute;width:210px;height:230px;right:-40px;top:-40px;pointer-events:none;background-image:radial-gradient(circle,var(--dot) 1.25px,transparent 1.8px);background-size:6px 6px;-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,transparent 100%);border-radius:42% 58% 63% 37%/45% 40% 60% 55%;animation:morph 16s ease-in-out infinite alternate}
+.metal:nth-child(2) .blob{animation-delay:-4s}.metal:nth-child(3) .blob{animation-delay:-8s}.metal:nth-child(4) .blob{animation-delay:-12s}
+@keyframes morph{0%{border-radius:42% 58% 63% 37%/45% 40% 60% 55%;transform:none}50%{border-radius:62% 38% 33% 67%/55% 62% 38% 45%;transform:translate(-9%,7%) rotate(24deg)}100%{border-radius:33% 67% 55% 45%/40% 55% 45% 60%;transform:translate(5%,-6%) rotate(-14deg)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px;text-align:left}
+.stat{background:var(--card);border-radius:22px;padding:20px 22px}
+.stat b{display:block;font-size:34px;white-space:nowrap;font-weight:600;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mu)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border-radius:22px;padding:26px}
+.card p{margin:8px 0 0;font-size:15px}
+.file{display:inline-block;margin-top:14px;font:12px "Geist Mono",monospace;color:var(--mu);box-shadow:inset 0 0 0 1px var(--line);padding:4px 10px;border-radius:999px}
+.niveaux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:860px){.niveaux{grid-template-columns:1fr}}
+.niv{background:var(--card);border-radius:22px;padding:26px}
+.niv .pt{display:inline-flex;align-items:center;gap:8px;font:500 12px "Geist Mono",monospace;color:var(--mu)}
+.niv .pt svg{width:11px;height:11px}
+.niv h3{margin-top:10px}
+.niv p{margin:8px 0 0;font-size:15px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:40px}
+@media(max-width:900px){.pipe{grid-template-columns:1fr}}
+.pst{border-radius:20px;padding:20px;background:var(--card);opacity:.35;transition:opacity .35s,transform .45s var(--ease),background-color .35s,color .35s}
+.pst.on{opacity:1}
+.pst.cur{background:var(--inv);color:var(--on-inv);transform:translateY(-4px)}
+.pst.cur p,.pst.cur .who{color:inherit;opacity:.7}
+.pst .who{font:12px "Geist Mono",monospace;color:var(--mu)}
+.pst h3{font-size:17px;margin-top:6px}
+.pst p{font-size:14px;margin:8px 0 0}
+.tag{display:inline-block;font:500 11px "Geist Mono",monospace;padding:4px 10px;border-radius:999px;margin-top:12px}
+.tag.no{box-shadow:inset 0 0 0 1px currentColor;opacity:.75}
+.tag.ok{background:var(--fg);color:var(--bg)}
+.pst.cur .tag.ok{background:var(--on-inv);color:var(--inv)}
+.quote{margin-top:28px;padding:22px 26px;background:var(--card);border-radius:22px;font-size:clamp(19px,2vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.35;color:var(--fg)}
+.tab{width:100%;border-collapse:separate;border-spacing:0;margin-top:40px;font-variant-numeric:tabular-nums;background:var(--card);border-radius:22px;overflow:hidden}
+.tab th,.tab td{text-align:right;padding:16px 22px;border-bottom:1px solid var(--line);font-size:15px}
+.tab th:first-child,.tab td:first-child{text-align:left}
+.tab th{font:500 12px "Geist Mono",monospace;color:var(--mu)}
+.tab tr:last-child td{border-bottom:0}
+.tab td.nv{color:var(--mu)}
+.tabw{overflow-x:auto}
+.road{counter-reset:r;display:grid;gap:8px;margin-top:40px}
+.road div{counter-increment:r;display:grid;grid-template-columns:48px 1fr;gap:12px;padding:20px 22px;background:var(--card);border-radius:20px}
+.road div::before{content:counter(r,decimal-leading-zero);font:500 13px "Geist Mono",monospace;color:var(--mu);padding-top:3px}
+.road h3{font-size:19px}
+.road p{margin:4px 0 0;font-size:15px}
+footer{padding:96px 0 120px;color:var(--mu);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.fade{opacity:0;transform:translateY(16px);filter:blur(4px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s ease}
+.fade.in{opacity:1;transform:none;filter:none}
+@media(hover:hover) and (pointer:fine){.dock a:hover{background:var(--card)}.metal:hover{transform:translateY(-4px)}.btn:not(.pri):hover{background:var(--line)}}
+@media(max-width:760px){.wrap{padding:0 20px}section{padding:72px 0 0}.hd-r .pill{display:none}}
+@media(prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;filter:none;transition:none}html{scroll-behavior:auto}.blob,.dock .tn i{animation:none}.pst{transition:none}}
 </style>
 </head>
 <body>
-<main class="page">
+<header>
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="OGUR home">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="currentColor"/><path d="M5 16 Q9 7 13 13 T22 10" stroke="var(--bg)" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="22" cy="10" r="2" fill="#B4442E"/></svg>
+      <span translate="no">OGUR</span>
+    </a>
+    <div class="hd-r">
+      <a class="pill" href="https://ogur12.streamlit.app">Open the app</a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Toggle dark mode">
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
   <section class="hero">
-    <svg class="vagues" aria-hidden="true" viewBox="0 0 2400 140" preserveAspectRatio="none" width="200%">
-      <path d="M0 70 Q150 10 300 70 T600 70 T900 70 T1200 70 T1500 70 T1800 70 T2100 70 T2400 70 V140 H0 Z" fill="#A9BCD6"/>
-      <path d="M0 95 Q150 45 300 95 T600 95 T900 95 T1200 95 T1500 95 T1800 95 T2100 95 T2400 95 V140 H0 Z" fill="#FBF8F1"/>
-    </svg>
-    <div class="marque">
-      <div class="logo"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><path d="M2 19 Q8 7 15 15 T28 11" stroke="#14213D" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="28" cy="11" r="2.4" fill="#B4442E"/></svg></div>
-      <div class="nom" translate="no">OGUR</div>
-    </div>
-    <h1>See the wave three weeks before it reaches the emergency room.</h1>
-    <p class="intro">OGUR forecasts epidemic-driven hospital strain in every French department, raises graded alerts, and has AI agents draft
-      the action plans. Every decision is judged by reality three weeks later, and the agents read their own track record before deciding again.</p>
-    <div class="actions">
-      <a class="bouton principal" id="ouvrir" href="https://ogur.streamlit.app">Open the live app</a>
-      <a class="bouton secondaire" href="#comment">How it works</a>
-    </div>
-    <p class="note-app">The live app opens on Streamlit Community Cloud. If it has been idle, it can take about 30 seconds to wake up.</p>
-    <div class="chiffres">
-      <div class="chiffre"><b>14 days</b><span>ahead of the wave</span><small>median lead time, 2023-2026</small></div>
-      <div class="chiffre"><b>6×</b><span>fewer false alarms</span><small>5% vs 30% for the naive baseline</small></div>
-      <div class="chiffre"><b>−56%</b><span>fewer missed waves</span><small>74 vs 169 in 2025-26</small></div>
-      <div class="chiffre"><b>−28%</b><span>lower forecast error</span><small>at 2 weeks, vs naive baseline</small></div>
+    <div class="wrap">
+      <div class="kicker fade">Ahead of Time · Mistral × ClickHouse · 5 Dec 2026</div>
+      <h1 class="fade">See the flu wave three weeks before the ER does.</h1>
+      <p class="lead fade">OGUR forecasts hospital strain in every French department, raises graded alerts, and has Mistral agents draft the action plans.
+        Every decision is judged by reality <b>three weeks later</b>, and the agents read their own track record before deciding again.</p>
+      <div class="cta fade">
+        <a class="btn pri" href="https://ogur12.streamlit.app">Open the live app</a>
+        <a class="btn" href="#problem">How it works</a>
+      </div>
+      <div class="metals fade">
+        <div class="metal"><i class="blob" aria-hidden="true"></i><span class="mm">schema.sql</span><span class="nm">ClickHouse</span></div>
+        <div class="metal"><i class="blob" aria-hidden="true"></i><span class="mm">prevoir_clickhouse.py</span><span class="nm">Timestral-209M</span></div>
+        <div class="metal"><i class="blob" aria-hidden="true"></i><span class="mm">orchestrateur.py</span><span class="nm">Mistral Large 4</span></div>
+        <div class="metal"><i class="blob" aria-hidden="true"></i><span class="mm">traces · scores</span><span class="nm">Langfuse</span></div>
+      </div>
+      <div class="stats fade">
+        <div class="stat"><b>14 days</b><span>median lead on the wave, 2023-2026</span></div>
+        <div class="stat"><b>6×</b><span>fewer false alarms: 5% vs 30% for the naive baseline</span></div>
+        <div class="stat"><b>−56%</b><span>missed waves in 2025-26: 74 vs 169</span></div>
+        <div class="stat"><b>−28%</b><span>forecast error at 2 weeks, vs naive baseline</span></div>
+        <div class="stat"><b>11 / 14</b><span>agent plans confirmed by reality in the replay</span></div>
+      </div>
     </div>
   </section>
 
-  <h2 id="comment">How it works</h2>
-  <p class="sous">Open data from Santé publique France, decided in SQL, forecast by Timestral, drafted by Mistral agents, and approved by a human every time.</p>
-  <ol class="etapes">
-    <li><b>ClickHouse</b><p>Ingests the weekly open data automatically. All the decision logic lives in SQL views.</p></li>
-    <li><b>Timestral-209M</b><p>Forecasts flu hospitalizations 1, 2 and 3 weeks ahead, with a corrected upper bound.</p></li>
-    <li><b>Mistral Large 4</b><p>Orchestrates four agents that query, critique and draft plans. Nothing is sent without approval.</p></li>
-    <li><b>Langfuse</b><p>Traces every run, its cost, and the verdict reality delivers three weeks later.</p></li>
-  </ol>
+  <section id="problem">
+    <div class="wrap">
+      <div class="kicker">01 · The problem</div>
+      <h2>Hospitals see the wave when it hits.</h2>
+      <p class="lead">Every winter, flu, bronchiolitis and covid fill emergency rooms department by department. Plans are drawn up once the beds are already full:
+        opening extra beds, postponing surgery and calling in staff take weeks to organize.</p>
+      <div class="quote">OGUR moves that moment three weeks earlier, for each of the 94 departments it covers, with a range you can plan on.</div>
+    </div>
+  </section>
 
-  <footer>
-    <span><span translate="no">Ahead of Time</span> hackathon · Mistral × ClickHouse · Paris, December 5, 2026</span>
-    <a href="https://ogur.streamlit.app">ogur.streamlit.app</a>
-  </footer>
+  <section id="alerts">
+    <div class="wrap">
+      <div class="kicker">02 · The alerts</div>
+      <h2>Three levels, one rule each.</h2>
+      <p class="lead">The threshold is half of last season's peak, for the same department. Timestral forecasts 21 quantiles three weeks ahead,
+        and the decision is plain SQL in ClickHouse.</p>
+      <div class="niveaux">
+        <div class="niv"><span class="pt"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8 9.4 9H.6Z" fill="var(--alerte)"/></svg>q60 ≥ threshold</span>
+          <h3>Alert</h3><p>The threshold will probably be crossed within three weeks. Act: plan beds and staff now.</p></div>
+        <div class="niv"><span class="pt"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .4 9.6 5 5 9.6.4 5Z" fill="var(--pre)"/></svg>q80 ≥ threshold</span>
+          <h3>Early warning</h3><p>A crossing is plausible. Prepare: brief directors, check rotas and holiday leave.</p></div>
+        <div class="niv"><span class="pt"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="var(--sous)"/></svg>below both</span>
+          <h3>Below threshold</h3><p>No action. The department stays on the map, re-forecast every week.</p></div>
+      </div>
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card"><h3>A corrected upper bound</h3><p>q50 + factor × (q90 − q50), with the factor learned on past seasons only. It holds 93.3% of observed weeks.</p><span class="file">vague.previsions_corrigees</span></div>
+        <div class="card"><h3>A naive baseline to beat</h3><p>Extend the weekly trend, growth capped at ×3, power 1.5. Every number on this page is measured against it.</p><span class="file">vague.verdicts</span></div>
+        <div class="card"><h3>Checked twice</h3><p>The SQL decisions are re-computed in pandas and must match with zero differences before any release.</p><span class="file">verifier_sql.py</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents">
+    <div class="wrap">
+      <div class="kicker">03 · The agents</div>
+      <h2>The agents propose. A human approves.</h2>
+      <p class="lead">Mistral Large 4 orchestrates four sub-agents. The range in each plan is written by code from ClickHouse, never by the model,
+        and nothing is sent until a regional health agency (ARS) approves it.</p>
+      <div class="pipe" id="pipe">
+        <div class="pst"><div class="who">agent_prevision</div><h3>Forecast</h3><p>Runs Timestral on the latest week in ClickHouse.</p><span class="tag ok">Timestral-209M</span></div>
+        <div class="pst"><div class="who">mon_bilan</div><h3>Re-read</h3><p>Reads its own record and the reasons humans gave for past rejections.</p><span class="tag ok">SQL view</span></div>
+        <div class="pst"><div class="who">agent_donnees</div><h3>Query</h3><p>Writes read-only SQL, 5 s max, on the vague database only.</p><span class="tag ok">Mistral Small</span></div>
+        <div class="pst"><div class="who">agent_critique</div><h3>Critique</h3><p>Checks the range and past reliability. Can block a plan.</p><span class="tag no">can reject</span></div>
+        <div class="pst"><div class="who">agent_redacteur</div><h3>Draft</h3><p>Writes the plan and holds it for human approval.</p><span class="tag ok">pending approval</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>~$0.26</b><span>per full run, traced in Langfuse</span></div>
+        <div class="stat"><b>~3 min</b><span>for the five steps, in parallel where possible</span></div>
+        <div class="stat"><b>8 / 8</b><span>SQL injection attacks blocked by the read-only tool</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="record">
+    <div class="wrap">
+      <div class="kicker">04 · The track record</div>
+      <h2>Judged by reality, season after season.</h2>
+      <p class="lead">Hospitalizations, by department, for decisions taken below the threshold. A decision counts as confirmed if the threshold is crossed within the next three weeks.</p>
+      <div class="tabw">
+        <table class="tab">
+          <thead><tr><th>Season</th><th>Confirmed</th><th>False alarms</th><th>Missed</th><th>Naive: false alarms</th><th>Naive: missed</th></tr></thead>
+          <tbody>
+            <tr><td>2023-24</td><td>143</td><td>53 (27%)</td><td>184</td><td class="nv">117 (51%)</td><td class="nv">216</td></tr>
+            <tr><td>2024-25</td><td>195</td><td>11 (5%)</td><td>127</td><td class="nv">64 (33%)</td><td class="nv">190</td></tr>
+            <tr><td>2025-26</td><td>233</td><td>69 (23%)</td><td>74</td><td class="nv">93 (40%)</td><td class="nv">169</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="quote">Situation on 23 Nov 2026: 19 departments in alert, 26 in early warning.</div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <div class="kicker">05 · Limits</div>
+      <h2>What it does not do yet.</h2>
+      <div class="road">
+        <div><span><h3>Hindsight data</h3><p>The backtest uses consolidated data, not exactly what was published each Monday.</p></span></div>
+        <div><span><h3>Department, not hospital</h3><p>There is no hospital-level data, so the split within a department is not forecast.</p></span></div>
+        <div><span><h3>One calibration season for 2023-24</h3><p>That season is calibrated on a single past winter, so it is more cautious.</p></span></div>
+      </div>
+      <div class="cta"><a class="btn pri" href="https://ogur12.streamlit.app">Open the live app</a></div>
+    </div>
+  </section>
 </main>
+
+<nav class="dock" aria-label="Sections">
+  <span class="tn"><i aria-hidden="true"></i>19 in alert</span>
+  <a href="#problem">Problem</a><a href="#alerts">Alerts</a><a href="#agents">Agents</a><a href="#record">Record</a><a href="#limits">Limits</a>
+</nav>
+
+<footer>
+  <div class="wrap">
+    <span><span translate="no">OGUR</span> · Ahead of Time hackathon · Mistral × ClickHouse · Paris, 5 Dec 2026</span>
+    <span>Open data: Santé publique France (Odissé)</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('ogur-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById('theme').onclick = () => {
+    const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t;
+    try { localStorage.setItem('ogur-theme', t); } catch (e) {}
+  };
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('section:not(.hero) .wrap > *').forEach(el => { el.classList.add('fade'); io.observe(el); });
+  document.querySelectorAll('.hero .fade').forEach((el, i) => setTimeout(() => el.classList.add('in'), calme ? 0 : 80 + i * 90));
+  const liens = [...document.querySelectorAll('.dock a')];
+  const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) liens.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => dio.observe(s));
+  // les 5 etapes des agents s'allument une a une quand la section est visible
+  const etapes = [...document.querySelectorAll('#pipe .pst')];
+  if (calme) { etapes.forEach(p => p.classList.add('on')); return; }
+  let k = -1, minuterie = null;
+  const avancer = () => { k = (k + 1) % (etapes.length + 2);
+    etapes.forEach((p, i) => { p.classList.toggle('on', i <= k); p.classList.toggle('cur', i === k); }); };
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !minuterie) { avancer(); minuterie = setInterval(avancer, 1400); }
+    else if (!e.isIntersecting && minuterie) { clearInterval(minuterie); minuterie = null; }
+  }), { threshold: .3 }).observe(document.getElementById('pipe'));
+})();
+</script>
 </body>
 </html>

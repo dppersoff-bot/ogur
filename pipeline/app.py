@@ -87,7 +87,7 @@ def rendre_actions(actions):
 
 def mise_en_forme(fig, h=380, legende=True):
     fig.update_layout(height=h, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(family="Inter, sans-serif", color=NAVY, size=13), margin=dict(l=8, r=8, t=24, b=8),
+                      font=dict(family="Geist, system-ui, sans-serif", color=NAVY, size=13), margin=dict(l=8, r=8, t=24, b=8),
                       showlegend=legende, legend=dict(orientation="h", y=-0.18, x=0, bgcolor="rgba(0,0,0,0)"),
                       hoverlabel=dict(bgcolor=CARTE, bordercolor=LIGNE, font_color=NAVY))
     fig.update_xaxes(showgrid=False, linecolor=LIGNE, tickcolor=LIGNE)
@@ -256,7 +256,7 @@ def fiche(zone):
     fig = go.Figure()
     for k, (_, g) in enumerate(d.groupby("segment")):
         fig.add_scatter(x=g.date_cible, y=g.q90_corrige, mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip")
-        fig.add_scatter(x=g.date_cible, y=g.q50, fill="tonexty", fillcolor="rgba(169,188,214,0.35)", mode="lines+markers" if len(g) < 3 else "lines",
+        fig.add_scatter(x=g.date_cible, y=g.q50, fill="tonexty", fillcolor="rgba(10,10,10,0.08)", mode="lines+markers" if len(g) < 3 else "lines",
                         line=dict(color=BLEU, dash="dot", width=2), name=T["serie_prevision"], showlegend=k == 0, legendgroup="p")
         fig.add_scatter(x=g.date_cible, y=g.reel, name=T["serie_observe"], mode="lines", line=dict(color=NAVY, width=2.5), showlegend=k == 0, legendgroup="o")
         fig.add_scatter(x=g.date_cible, y=g.seuil_alerte, name=T["serie_seuil"], mode="lines", line=dict(color=BRIQUE, width=1.2, dash="dash"), showlegend=k == 0, legendgroup="s")
@@ -292,10 +292,7 @@ gains = "".join(f"""<div class="gain"><div class="gain-n" data-n="{n}" data-pre=
 st.iframe(f"""<!DOCTYPE html>
 {CSS_HERO}
 <div class="hero">
-  <svg class="vagues" aria-hidden="true" viewBox="0 0 2400 120" preserveAspectRatio="none" width="200%">
-    <path d="M0 60 Q150 0 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0 Z" fill="{CIEL}"/>
-    <path d="M0 80 Q150 30 300 80 T600 80 T900 80 T1200 80 T1500 80 T1800 80 T2100 80 T2400 80 V120 H0 Z" fill="{CREME}"/>
-  </svg>
+  <i class="blob" aria-hidden="true"></i>
   <div class="haut">
     <div>
       <div class="marque">
@@ -319,7 +316,7 @@ with o1:
     c1, c2 = st.columns([1.25, 1])
     with c1:
         carte = go.Figure(go.Choropleth(geojson=GEOJSON, featureidkey="properties.nom", locations=TAB_R.zone, z=TAB_R.jauge_haute_pct,
-                                        zmin=0, zmax=120, colorscale=[[0, "#F1EADB"], [0.42, CIEL], [0.7, OCRE], [1, BRIQUE]],
+                                        zmin=0, zmax=120, colorscale=[[0, CARTE], [0.42, CIEL], [0.7, OCRE], [1, BRIQUE]],
                                         marker_line_color=CREME, marker_line_width=0.6, customdata=np.c_[TAB_R.niveau.map(T["niveau"]), TAB_R.jauge_centrale_pct],
                                         hovertemplate=T["carte_survol"],
                                         colorbar=dict(title=dict(text=T["carte_echelle"], font=dict(size=11)), thickness=10, len=0.55, x=0.95, outlinewidth=0)))
